@@ -2,6 +2,8 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/com.example.jobTracker.main.iml" filepath="$PROJECT_DIR$/.idea/modules/com.example.jobTracker.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/com.example.jobTracker.test.iml" filepath="$PROJECT_DIR$/.idea/modules/com.example.jobTracker.test.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/jobTracker.iml" filepath="$PROJECT_DIR$/.idea/jobTracker.iml" />
     </modules>
   </component>

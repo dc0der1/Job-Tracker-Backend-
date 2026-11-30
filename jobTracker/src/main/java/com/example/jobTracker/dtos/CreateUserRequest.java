@@ -1,0 +1,33 @@
+package com.example.jobTracker.dtos;
+
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+public class CreateUserRequest {
+
+    @NotBlank(message = "Username cannot be blank")
+    @Size(min = 4, max = 20, message = "Please make sure your name is between 4-20 characters.")
+    private String username;
+
+    @NotBlank(message = "Email cannot be blank")
+    @Email(message = "Invalid email")
+    private String email;
+
+    @NotBlank(message = "Password cannot be empty")
+    @Pattern(
+            regexp = "^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{8,}$",
+            message = "Your password has to have all these criteria. At least one upper & lowercase, number, special symbol and 8 characters long."
+    )
+    private String password;
+}
