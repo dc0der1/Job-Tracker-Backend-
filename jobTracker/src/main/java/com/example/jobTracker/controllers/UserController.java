@@ -1,6 +1,7 @@
 package com.example.jobTracker.controllers;
 
 import com.example.jobTracker.dtos.CreateUserRequest;
+import com.example.jobTracker.dtos.LoginRequest;
 import com.example.jobTracker.dtos.UserResponse;
 import com.example.jobTracker.entities.UserEntity;
 import com.example.jobTracker.services.UserService;
@@ -26,5 +27,10 @@ public class UserController {
         UserEntity user = userService.createUser(request);
         return ResponseEntity.created(URI.create("/api/user/register"))
                 .body(UserResponse.fromModel(user));
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<?> loginUser(@RequestBody LoginRequest request) {
+        return ResponseEntity.ok().body(userService.signInUser(request));
     }
 }

@@ -18,7 +18,7 @@ public class GlobalException {
         return ResponseEntity.badRequest().body(errorMessage("Already exists", "This email is already taken!"));
     }
 
-    @ExceptionHandler(MethodArgumentNotValidException.class)
+    @ExceptionHandler({MethodArgumentNotValidException.class})
     public ResponseEntity<?> handleValidationExceptions(MethodArgumentNotValidException e) {
         Map<String, String> errors = new HashMap<>();
         e.getBindingResult().getFieldErrors().forEach(error -> {
@@ -26,6 +26,11 @@ public class GlobalException {
             errors.put(error.getField(), error.getDefaultMessage());
         });
         return ResponseEntity.badRequest().body(errors);
+    }
+
+    @ExceptionHandler(InvalidLoginException.class)
+    public ResponseEntity<?> handleLoginValidationExceptions(InvalidLoginException e) {
+        return ResponseEntity.badRequest().body(errorMessage("Invalid login", e.getMessage()));
     }
 
     @ExceptionHandler(Exception.class)
