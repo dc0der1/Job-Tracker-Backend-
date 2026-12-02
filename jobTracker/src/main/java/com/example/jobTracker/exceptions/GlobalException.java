@@ -36,6 +36,7 @@ public class GlobalException {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<?> handleGeneralError(Exception e) {
         log.error(e.getMessage());
+        System.out.println(e.getMessage());
         return ResponseEntity.internalServerError().body(errorMessage("error", "Internal server error"));
     }
 

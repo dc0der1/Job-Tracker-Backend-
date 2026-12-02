@@ -14,7 +14,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
-import com.auth0.jwt.exceptions.JWTVerificationException;
+import io.jsonwebtoken.JwtException;
 
 import java.io.IOException;
 import java.util.UUID;
@@ -43,7 +43,7 @@ public class CustomAuthenticationFilter extends OncePerRequestFilter {
 
         try {
             userId = jwtService.validateToken(token);
-        } catch (JWTVerificationException e) {
+        } catch (JwtException | IllegalArgumentException e) {
             response.setStatus(401);
             logger.error(e.getMessage());
             return;
