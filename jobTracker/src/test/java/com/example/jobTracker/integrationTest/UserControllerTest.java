@@ -1,5 +1,6 @@
 package com.example.jobTracker.integrationTest;
 
+import com.example.jobTracker.dtos.LoginRequest;
 import com.example.jobTracker.repositories.IUserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -36,6 +37,7 @@ public class UserControllerTest {
 
     @Test
     void registerUser_withValidData_returns201AndSavesUser() throws Exception {
+
         String body = """
                 {
                     "username": "Test",
@@ -59,6 +61,7 @@ public class UserControllerTest {
 
     @Test
     void registerUser_withUsernameLessThan4Characters_returns400() throws Exception {
+
         String body = """
                 {
                     "username": "T",
@@ -80,6 +83,7 @@ public class UserControllerTest {
 
     @Test
     void registerUser_withInvalidEmail_returns400() throws Exception {
+
         String body = """
                 {
                     "username": "Test",
@@ -101,6 +105,7 @@ public class UserControllerTest {
 
     @Test
     void registerUser_withWeakPassword_returns400() throws Exception {
+
         String body = """
                 {
                     "username": "Test",
@@ -118,5 +123,22 @@ public class UserControllerTest {
 
         // Check that the user didn't get saved to the database
         assertEquals(0, userRepository.count());
+    }
+
+    @Test
+    void loginUser_withInvalidEmail_returns400() throws Exception {
+
+        String body = """
+                {
+                  "email": "test@gmail.com",
+                  "password": "Password123@"
+                }
+                """;
+
+        mockMvc.perform(post("/api/user/login")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.['Invalid login']").value("Invalid email or password"));
     }
 }

@@ -4,6 +4,7 @@ import com.example.jobTracker.entities.UserEntity;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Component;
@@ -17,8 +18,14 @@ import java.util.UUID;
 @Component
 public class JwtService {
 
-    @Value("${jwt.secret.key}")
-    public String SECRET;
+    private final SecretKey signingKey;
+    private final long expirationMs;
+
+    public JwtService(@Value("${jwt.secret.key}") String secret,
+                      @Value("${jwt.expiration-ms:86400000}") long expirationMs) {
+        this.signingKey = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+        this.expirationMs = expirationMs;
+    }
 
     public String generateToken(UserEntity user) {
         return Jwts.builder()
@@ -27,22 +34,17 @@ public class JwtService {
                         .map(GrantedAuthority::getAuthority)
                         .toList())
                 .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + 84600000))
-                .signWith(getSigningKey())
+                .expiration(new Date(System.currentTimeMillis() + expirationMs))
+                .signWith(signingKey)
                 .compact();
     }
 
     public UUID validateToken(String token) {
         Claims claims = Jwts.parser()
-                .verifyWith((SecretKey) getSigningKey())
+                .verifyWith(signingKey)
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();
         return UUID.fromString(claims.getSubject());
-    }
-
-    private Key getSigningKey() {
-        byte[] keyBytes = SECRET.getBytes(StandardCharsets.UTF_8);
-        return Keys.hmacShaKeyFor(keyBytes);
     }
 }
