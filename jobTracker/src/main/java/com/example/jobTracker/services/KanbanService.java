@@ -1,32 +1,88 @@
 package com.example.jobTracker.services;
 
 import com.example.jobTracker.dtos.CreateKanbanRequest;
+import com.example.jobTracker.dtos.UpdateKanbanRequest;
+import com.example.jobTracker.entities.ColumnEntity;
 import com.example.jobTracker.entities.KanbanEntity;
 import com.example.jobTracker.entities.UserEntity;
+import com.example.jobTracker.exceptions.KanbanNotFoundException;
 import com.example.jobTracker.repositories.IKanbanRepository;
 import com.example.jobTracker.repositories.IUserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 public class KanbanService {
 
+    /** Every new board starts with these columns, in this order. */
+    public static final List<String> DEFAULT_COLUMNS = List.of("Applied", "Interviewed", "Followed up", "Offer");
+
     private final IKanbanRepository kanbanRepository;
     private final IUserRepository userRepository;
 
+    @Transactional
     public KanbanEntity createKanban(CreateKanbanRequest request, UserEntity user) {
 
         Optional<UserEntity> optionalUser = Optional.of(userRepository.findByEmail(user.getEmail())
                 .orElseThrow(() -> new UsernameNotFoundException("User was not found!")));
 
-        return kanbanRepository.save(KanbanEntity.builder()
+        KanbanEntity kanban = KanbanEntity.builder()
                 .kanbanTitle(request.getTitle())
                 .kanbanDescription(request.getDescription())
                 .user(optionalUser.get())
-                .build());
+                .build();
+
+        for (int i = 0; i < DEFAULT_COLUMNS.size(); i++) {
+            kanban.addColumn(ColumnEntity.builder()
+                    .columnName(DEFAULT_COLUMNS.get(i))
+                    .position(i)
+                    .build());
+        }
+
+        // Columns are saved through the cascade on KanbanEntity.columns.
+        return kanbanRepository.save(kanban);
+    }
+
+    /** One of the user's boards, with its columns and jobs loaded. */
+    @Transactional(readOnly = true)
+    public KanbanEntity getKanban(UUID kanbanId, UserEntity user) {
+        KanbanEntity kanban = findOwnedKanban(kanbanId, user);
+        kanban.getColumns().forEach(column -> column.getJobs().size());
+        return kanban;
+    }
+
+    @Transactional
+    public KanbanEntity updateKanban(UUID kanbanId, UpdateKanbanRequest request, UserEntity user) {
+        KanbanEntity kanban = findOwnedKanban(kanbanId, user);
+        kanban.setKanbanTitle(request.getTitle().trim());
+        String description = request.getDescription();
+        kanban.setKanbanDescription(description == null || description.isBlank() ? null : description.trim());
+        return kanbanRepository.save(kanban);
+    }
+
+    /** Deletes the board; its columns and their jobs go with it (cascade). */
+    @Transactional
+    public void deleteKanban(UUID kanbanId, UserEntity user) {
+        kanbanRepository.delete(findOwnedKanban(kanbanId, user));
+    }
+
+    private KanbanEntity findOwnedKanban(UUID kanbanId, UserEntity user) {
+        return kanbanRepository.findByIdAndUserId(kanbanId, user.getId())
+                .orElseThrow(() -> new KanbanNotFoundException(ColumnService.KANBAN_NOT_FOUND));
+    }
+
+    @Transactional(readOnly = true)
+    public List<KanbanEntity> getKanbans(UserEntity user) {
+        List<KanbanEntity> kanbans = kanbanRepository.findAllByUserId(user.getId());
+        // Load the lazy column and job collections while the transaction is open.
+        kanbans.forEach(kanban -> kanban.getColumns().forEach(column -> column.getJobs().size()));
+        return kanbans;
     }
 }

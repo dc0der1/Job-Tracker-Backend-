@@ -27,7 +27,15 @@ public class UserEntity implements UserDetails {
 
     @Column(unique = true)
     private String email;
+    /** Null for accounts that only sign in with Google. */
     private String password;
+
+    /**
+     * Google's id for this person (the ID token's "sub" claim), set once they
+     * sign in with Google. Unlike the email, it never changes.
+     */
+    @Column(unique = true)
+    private String googleSubject;
 
     @Column(updatable = false)
     private final Date createdAt = new Date();
@@ -35,6 +43,13 @@ public class UserEntity implements UserDetails {
     @OneToMany
     @JoinColumn(name = "user_id")
     private List<KanbanEntity> kanbans;
+
+    public UserEntity(String username, String email, String password, List<KanbanEntity> kanbans) {
+        this.username = username;
+        this.email = email;
+        this.password = password;
+        this.kanbans = kanbans;
+    }
 
     @Override
     @NullMarked

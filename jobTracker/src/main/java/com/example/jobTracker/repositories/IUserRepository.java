@@ -11,4 +11,8 @@ import java.util.UUID;
 public interface IUserRepository extends JpaRepository<UserEntity, UUID> {
 
     Optional<UserEntity> findByEmail(String email);
+
+    Optional<UserEntity> findByEmailIgnoreCase(String email);
+
+    Optional<UserEntity> findByGoogleSubject(String googleSubject);
 }

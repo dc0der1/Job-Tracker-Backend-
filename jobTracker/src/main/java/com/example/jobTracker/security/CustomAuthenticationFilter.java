@@ -1,6 +1,7 @@
 package com.example.jobTracker.security;
 
 import com.example.jobTracker.entities.UserEntity;
+import com.example.jobTracker.exceptions.UserNotFoundException;
 import com.example.jobTracker.services.JwtService;
 import com.example.jobTracker.services.UserService;
 import jakarta.servlet.FilterChain;
@@ -12,14 +13,18 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 import io.jsonwebtoken.JwtException;
 
 import java.io.IOException;
 import java.util.UUID;
 
-@Component
+/**
+ * Authenticates requests that carry "Authorization: Bearer <JWT>".
+ * Created in SecurityConfig and run inside the Spring Security chain only; it's
+ * deliberately not a @Component, which would make Spring Boot also register it
+ * as a plain servlet filter and run it a second time.
+ */
 @RequiredArgsConstructor
 public class CustomAuthenticationFilter extends OncePerRequestFilter {
 
@@ -49,9 +54,12 @@ public class CustomAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
 
-        UserEntity user = userService.findUserById(userId);
-        if (user == null) {
-            response.setStatus(404);
+        // A valid token for an account that no longer exists is just as unusable.
+        UserEntity user;
+        try {
+            user = userService.findUserById(userId);
+        } catch (UserNotFoundException e) {
+            response.setStatus(401);
             return;
         }
 

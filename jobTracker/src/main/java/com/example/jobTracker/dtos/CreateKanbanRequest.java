@@ -13,8 +13,11 @@ import lombok.Setter;
 @AllArgsConstructor
 public class CreateKanbanRequest {
 
-    @NotBlank
+    @NotBlank(message = "Kanban title cannot be blank")
     @Size(min = 4, max = 50, message = "Please make sure your kanban title is between 4-50 characters")
     private String title;
+
+    /** Optional. The database column holds 255 characters. */
+    @Size(max = 255, message = "Please make sure your kanban description is at most 255 characters.")
     private String description;
 }
