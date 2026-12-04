@@ -1,5 +1,6 @@
 package com.example.jobTracker.controllers;
 
+import com.example.jobTracker.dtos.BulkDeleteRequest;
 import com.example.jobTracker.dtos.CompleteUploadRequest;
 import com.example.jobTracker.dtos.DocumentResponse;
 import com.example.jobTracker.dtos.MoveDocumentRequest;
@@ -75,6 +76,16 @@ public class DocumentController {
             @AuthenticationPrincipal UserEntity user
     ) {
         documentService.deleteDocument(documentId, user);
+        return ResponseEntity.noContent().build();
+    }
+
+    /** Deletes several files at once, locked ones too. All or nothing. */
+    @PostMapping("/delete")
+    public ResponseEntity<?> deleteMany(
+            @RequestBody @Valid BulkDeleteRequest request,
+            @AuthenticationPrincipal UserEntity user
+    ) {
+        documentService.deleteDocuments(request.ids(), user);
         return ResponseEntity.noContent().build();
     }
 }

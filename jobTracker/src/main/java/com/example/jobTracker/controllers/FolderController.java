@@ -1,5 +1,6 @@
 package com.example.jobTracker.controllers;
 
+import com.example.jobTracker.dtos.BulkDeleteRequest;
 import com.example.jobTracker.dtos.FolderNameRequest;
 import com.example.jobTracker.dtos.FolderResponse;
 import com.example.jobTracker.entities.FolderEntity;
@@ -55,6 +56,16 @@ public class FolderController {
             @AuthenticationPrincipal UserEntity user
     ) {
         documentService.deleteFolder(folderId, user);
+        return ResponseEntity.noContent().build();
+    }
+
+    /** Deletes several folders (with their files) at once, locked ones too. All or nothing. */
+    @PostMapping("/delete")
+    public ResponseEntity<?> deleteMany(
+            @RequestBody @Valid BulkDeleteRequest request,
+            @AuthenticationPrincipal UserEntity user
+    ) {
+        documentService.deleteFolders(request.ids(), user);
         return ResponseEntity.noContent().build();
     }
 }

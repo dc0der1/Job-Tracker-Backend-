@@ -38,6 +38,14 @@ public interface IFolderRepository extends JpaRepository<FolderEntity, UUID> {
     @Query("update FolderEntity f set f.locked = false where f.id in :ids")
     void unlock(@Param("ids") Collection<UUID> ids);
 
+    /** Those of the given folders that belong to the user. */
+    @Query("select f.id from FolderEntity f where f.id in :ids and f.user.id = :userId")
+    List<UUID> findOwnedIds(@Param("ids") Collection<UUID> ids, @Param("userId") UUID userId);
+
+    @Modifying(flushAutomatically = true)
+    @Query("delete from FolderEntity f where f.id in :ids")
+    void deleteFoldersByIds(@Param("ids") Collection<UUID> ids);
+
     /** Finds a folder only if it belongs to the given user. */
     Optional<FolderEntity> findByIdAndUserId(UUID id, UUID userId);
 

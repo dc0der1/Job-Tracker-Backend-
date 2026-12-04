@@ -36,6 +36,9 @@ public interface IKanbanRepository extends JpaRepository<KanbanEntity, UUID> {
     @Query("update kanbans k set k.locked = false where k.id in :ids")
     void unlock(@Param("ids") Collection<UUID> ids);
 
+    /** Those of the given boards that belong to the user. */
+    List<KanbanEntity> findAllByIdInAndUserId(Collection<UUID> ids, UUID userId);
+
     /** Finds a board only if it is owned by the given user. */
     Optional<KanbanEntity> findByIdAndUserId(UUID id, UUID userId);
 }

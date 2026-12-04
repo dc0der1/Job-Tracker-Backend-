@@ -28,6 +28,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
+import java.util.HashSet;
+import java.util.Collection;
 import java.util.Locale;
 import java.util.UUID;
 
@@ -276,6 +279,35 @@ public class DocumentService {
     private FolderEntity findOwnedFolder(UUID folderId, UserEntity user) {
         return folderRepository.findByIdAndUserId(folderId, user.getId())
                 .orElseThrow(() -> new FolderNotFoundException(FOLDER_NOT_FOUND));
+    }
+
+    public static final String SOME_FOLDERS_NOT_FOUND = "Some of the folders weren’t found. Nothing was deleted.";
+    public static final String SOME_FILES_NOT_FOUND = "Some of the files weren’t found. Nothing was deleted.";
+
+    /**
+     * Deletes several folders at once, with their files (from storage too, once
+     * committed). Locked ones too. All or nothing: if any isn't the user's, none go.
+     */
+    @Transactional
+    public void deleteFolders(Collection<UUID> folderIds, UserEntity user) {
+        Set<UUID> ids = new HashSet<>(folderIds);
+        if (folderRepository.findOwnedIds(ids, user.getId()).size() != ids.size()) {
+            throw new FolderNotFoundException(SOME_FOLDERS_NOT_FOUND);
+        }
+        List<String> files = documentRepository.findStorageKeysInFolders(ids);
+        documentRepository.deleteAllInFolders(ids);
+        folderRepository.deleteFoldersByIds(ids);
+        events.publishEvent(new StoredFilesDeleted(files));
+    }
+
+    /** Deletes several files at once (from storage too, once committed). All or nothing. */
+    @Transactional
+    public void deleteDocuments(Collection<UUID> documentIds, UserEntity user) {
+        Set<UUID> ids = new HashSet<>(documentIds);
+        List<Object[]> owned = documentRepository.findOwnedKeys(ids, user.getId());
+        if (owned.size() != ids.size()) throw new DocumentNotFoundException(SOME_FILES_NOT_FOUND);
+        documentRepository.deleteDocumentsByIds(ids);
+        events.publishEvent(new StoredFilesDeleted(owned.stream().map(row -> (String) row[1]).toList()));
     }
 
     /** Like {@link #findOwnedFolder}, but refuses a folder locked by the free plan. */

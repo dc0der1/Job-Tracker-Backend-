@@ -1,5 +1,6 @@
 package com.example.jobTracker.controllers;
 
+import com.example.jobTracker.dtos.BulkDeleteRequest;
 import com.example.jobTracker.dtos.CreateKanbanRequest;
 import com.example.jobTracker.dtos.KanbanResponse;
 import com.example.jobTracker.dtos.UpdateKanbanRequest;
@@ -70,5 +71,15 @@ public class KanbanController {
         return ResponseEntity.ok(kanbanService.getKanbans(user).stream()
                 .map(KanbanResponse::fromModel)
                 .toList());
+    }
+
+    /** Deletes several boards (with their columns and jobs) at once, locked ones too. All or nothing. */
+    @PostMapping("/delete")
+    public ResponseEntity<?> deleteMany(
+            @RequestBody @Valid BulkDeleteRequest request,
+            @AuthenticationPrincipal UserEntity user
+    ) {
+        kanbanService.deleteKanbans(request.ids(), user);
+        return ResponseEntity.noContent().build();
     }
 }

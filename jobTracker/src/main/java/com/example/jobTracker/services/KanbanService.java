@@ -16,7 +16,10 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -84,6 +87,20 @@ public class KanbanService {
     @Transactional
     public void deleteKanban(UUID kanbanId, UserEntity user) {
         kanbanRepository.delete(findOwnedKanban(kanbanId, user));
+    }
+
+    public static final String SOME_BOARDS_NOT_FOUND = "Some of the boards weren’t found. Nothing was deleted.";
+
+    /**
+     * Deletes several boards at once, with their columns and jobs. Locked boards
+     * too, like single deletes. All or nothing: if any isn't the user's, none go.
+     */
+    @Transactional
+    public void deleteKanbans(Collection<UUID> kanbanIds, UserEntity user) {
+        Set<UUID> ids = new HashSet<>(kanbanIds);
+        List<KanbanEntity> kanbans = kanbanRepository.findAllByIdInAndUserId(ids, user.getId());
+        if (kanbans.size() != ids.size()) throw new KanbanNotFoundException(SOME_BOARDS_NOT_FOUND);
+        kanbanRepository.deleteAll(kanbans);
     }
 
     private KanbanEntity findUsableKanban(UUID kanbanId, UserEntity user) {
