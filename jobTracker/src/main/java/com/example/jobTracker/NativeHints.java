@@ -2,6 +2,7 @@ package com.example.jobTracker;
 
 import com.example.jobTracker.entities.ContactType;
 import com.example.jobTracker.entities.DocumentType;
+import com.example.jobTracker.entities.WorkMode;
 import org.springframework.aot.hint.BindingReflectionHintsRegistrar;
 import org.springframework.aot.hint.RuntimeHints;
 import org.springframework.aot.hint.RuntimeHintsRegistrar;
@@ -36,7 +37,7 @@ public class NativeHints {
         private static final Class<?>[] ENTITY_ATTRIBUTE_ARRAYS = {
                 UUID[].class, String[].class, Instant[].class, LocalDate[].class, Date[].class,
                 Integer[].class, Long[].class, Boolean[].class,
-                ContactType[].class, DocumentType[].class,
+                ContactType[].class, DocumentType[].class, WorkMode[].class,
         };
 
         @Override

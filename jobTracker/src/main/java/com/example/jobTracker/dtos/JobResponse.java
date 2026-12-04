@@ -1,6 +1,7 @@
 package com.example.jobTracker.dtos;
 
 import com.example.jobTracker.entities.ContactType;
+import com.example.jobTracker.entities.WorkMode;
 import com.example.jobTracker.entities.JobEntity;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -25,6 +26,8 @@ public class JobResponse {
     private String contactName;
     private String contactRole;
     private ContactType contactType;
+    private String location;
+    private WorkMode workMode;
     private String source;
     private int sortOrder;
 
@@ -39,6 +42,8 @@ public class JobResponse {
                 job.getContactName(),
                 job.getContactRole(),
                 job.getContactType(),
+                job.getLocation(),
+                job.getWorkMode(),
                 job.getSource(),
                 job.getSortOrder()
         );

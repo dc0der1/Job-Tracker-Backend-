@@ -1,6 +1,7 @@
 package com.example.jobTracker.dtos;
 
 import com.example.jobTracker.entities.ContactType;
+import com.example.jobTracker.entities.WorkMode;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
@@ -40,6 +41,12 @@ public class JobDetailsRequest {
 
     /** One of EMAIL, PHONE, IN_PERSON, LINKEDIN, OTHER. */
     private ContactType contactType;
+
+    @Size(max = 100, message = "Please make sure the location is at most 100 characters.")
+    private String location;
+
+    /** One of ON_SITE, REMOTE, HYBRID. */
+    private WorkMode workMode;
 
     @Size(max = 500, message = "Please make sure the source is at most 500 characters.")
     private String source;

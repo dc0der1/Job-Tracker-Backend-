@@ -74,6 +74,11 @@ public class GlobalException {
         return ResponseEntity.badRequest().body(errorMessage(e.getField(), e.getMessage()));
     }
 
+    @ExceptionHandler(PremiumRequiredException.class)
+    public ResponseEntity<?> handlePremiumRequired(PremiumRequiredException e) {
+        return ResponseEntity.status(402).body(errorMessage("premium", e.getMessage()));
+    }
+
     @ExceptionHandler(LockedException.class)
     public ResponseEntity<?> handleLocked(LockedException e) {
         return ResponseEntity.status(423).body(errorMessage("locked", e.getMessage()));

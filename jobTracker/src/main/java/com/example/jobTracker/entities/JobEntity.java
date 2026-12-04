@@ -47,6 +47,15 @@ public class JobEntity {
     @Column(length = 20)
     private ContactType contactType;
 
+    /** Where the job is, e.g. "Stockholm". */
+    @Column(length = 100)
+    private String location;
+
+    /** On site, remote or hybrid; null if not given. */
+    @Enumerated(EnumType.STRING)
+    @Column(length = 10)
+    private WorkMode workMode;
+
     /** Where the job was found: usually a URL, but free text such as "Career fair" is allowed. */
     @Column(length = 500)
     private String source;

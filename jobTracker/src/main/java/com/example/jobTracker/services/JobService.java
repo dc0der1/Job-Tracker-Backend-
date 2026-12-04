@@ -128,6 +128,8 @@ public class JobService {
         job.setContactName(clean(request.getContactName()));
         job.setContactRole(clean(request.getContactRole()));
         job.setContactType(request.getContactType());
+        job.setLocation(clean(request.getLocation()));
+        job.setWorkMode(request.getWorkMode());
         job.setSource(clean(request.getSource()));
     }
 
