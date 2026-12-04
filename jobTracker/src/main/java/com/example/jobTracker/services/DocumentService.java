@@ -195,7 +195,7 @@ public class DocumentService {
      */
     @Transactional(readOnly = true)
     public SignedUrlResponse getDownloadUrl(UUID documentId, UserEntity user) {
-        DocumentEntity document = findUsableDocument(documentId, user);
+        DocumentEntity document = findOwnedDocument(documentId, user); // locked files too: the owner can always take a copy
         String disposition = (document.getType() == DocumentType.PDF
                 ? ContentDisposition.inline()
                 : ContentDisposition.attachment())

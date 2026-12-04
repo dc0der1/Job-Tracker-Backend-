@@ -206,12 +206,12 @@ class PlanLockTest {
         perform(post("/api/document/upload-url").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"folderId\":\"" + lastFolder() + "\",\"fileName\":\"CV.pdf\",\"size\":10}"))
                 .andExpect(status().is(423));
-        perform(get("/api/document/" + lockedFile + "/download-url"))
-                .andExpect(status().is(423))
-                .andExpect(jsonPath("$.locked").value(LockedException.FILE));
+        // The owner can always download a copy, even of a locked file.
+        perform(get("/api/document/" + lockedFile + "/download-url")).andExpect(status().isOk());
         perform(patch("/api/document/" + lockedFile + "/folder").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"folderId\":\"" + folders.getFirst() + "\"}"))
-                .andExpect(status().is(423));
+                .andExpect(status().is(423))
+                .andExpect(jsonPath("$.locked").value(LockedException.FILE));
         perform(patch("/api/document/" + usableFile + "/folder").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"folderId\":\"" + lastFolder() + "\"}"))
                 .andExpect(status().is(423));
@@ -240,7 +240,9 @@ class PlanLockTest {
         perform(get("/api/kanban/" + boards.get(0))).andExpect(status().is(423));
         perform(get("/api/kanban/" + boards.get(4))).andExpect(status().isOk());
         perform(get("/api/document/" + keptFile + "/download-url")).andExpect(status().isOk());
-        perform(get("/api/document/" + oldFile + "/download-url")).andExpect(status().is(423));
+        perform(patch("/api/document/" + oldFile + "/folder").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"folderId\":\"" + lastFolder() + "\"}"))
+                .andExpect(status().is(423));
 
         // A board slot is still free.
         perform(post("/api/kanban/create").contentType(MediaType.APPLICATION_JSON).content("{\"title\":\"New board\"}"))
