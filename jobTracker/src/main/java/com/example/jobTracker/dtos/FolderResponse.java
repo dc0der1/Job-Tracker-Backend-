@@ -21,6 +21,8 @@ public class FolderResponse {
     private UUID folderId;
     private String name;
     private Instant createdAt;
+    /** Beyond the free plan's limits: can only be deleted. */
+    private boolean locked;
     /** Newest first. */
     private List<DocumentResponse> documents;
 
@@ -31,6 +33,6 @@ public class FolderResponse {
                         .sorted(Comparator.comparing(DocumentEntity::getUploadedAt).reversed())
                         .map(DocumentResponse::fromModel)
                         .toList();
-        return new FolderResponse(folder.getId(), folder.getName(), folder.getCreatedAt(), documents);
+        return new FolderResponse(folder.getId(), folder.getName(), folder.getCreatedAt(), folder.isLocked(), documents);
     }
 }

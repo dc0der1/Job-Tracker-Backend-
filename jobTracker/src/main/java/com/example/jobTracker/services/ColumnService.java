@@ -1,5 +1,6 @@
 package com.example.jobTracker.services;
 
+import com.example.jobTracker.exceptions.LockedException;
 import com.example.jobTracker.dtos.CreateColumnRequest;
 import com.example.jobTracker.dtos.MoveColumnRequest;
 import com.example.jobTracker.dtos.UpdateColumnRequest;
@@ -39,6 +40,7 @@ public class ColumnService {
 
         KanbanEntity kanban = kanbanRepository.findByIdAndUserId(request.getKanbanId(), user.getId())
                 .orElseThrow(() -> new KanbanNotFoundException(KANBAN_NOT_FOUND));
+        if (kanban.isLocked()) throw new LockedException(LockedException.BOARD);
 
         // New columns go to the right of the existing ones.
         int nextPosition = kanban.getColumns().stream()
@@ -100,7 +102,9 @@ public class ColumnService {
     }
 
     private ColumnEntity findOwnedColumn(UUID columnId, UserEntity user) {
-        return columnRepository.findByIdAndKanbanUserId(columnId, user.getId())
+        ColumnEntity column = columnRepository.findByIdAndKanbanUserId(columnId, user.getId())
                 .orElseThrow(() -> new ColumnNotFoundException(COLUMN_NOT_FOUND));
+        if (column.getKanban().isLocked()) throw new LockedException(LockedException.BOARD);
+        return column;
     }
 }

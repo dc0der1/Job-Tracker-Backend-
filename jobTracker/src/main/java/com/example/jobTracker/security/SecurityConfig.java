@@ -1,6 +1,7 @@
 package com.example.jobTracker.security;
 
 import com.example.jobTracker.services.JwtService;
+import com.example.jobTracker.services.PlanLockService;
 import com.example.jobTracker.services.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -35,10 +36,11 @@ public class SecurityConfig {
             HttpSecurity http,
             JwtService jwtService,
             UserService userService,
+            PlanLockService planLockService,
             @Value("${api.proxy-secret:}") String proxySecret,
             @Value("${rate-limit.enabled:true}") boolean rateLimitEnabled
     ) {
-        CustomAuthenticationFilter authentication = new CustomAuthenticationFilter(userService, jwtService);
+        CustomAuthenticationFilter authentication = new CustomAuthenticationFilter(userService, jwtService, planLockService);
         http
                 // CSRF protection is off on purpose. CSRF abuses credentials a browser
                 // sends automatically (cookies). This API is authenticated only by the

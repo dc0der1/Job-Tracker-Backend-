@@ -24,6 +24,11 @@ public class ColumnResponse {
     /** The column's jobs, top to bottom. */
     private List<JobResponse> jobs;
 
+    /** The column with its job count but not the jobs, for a locked board. */
+    public static ColumnResponse withoutJobs(ColumnEntity column) {
+        return new ColumnResponse(column.getId(), column.getColumnName(), column.getCount(), column.getPosition(), List.of());
+    }
+
     public static ColumnResponse fromModel(ColumnEntity column) {
         List<JobResponse> jobs = column.getJobs() == null
                 ? List.of()

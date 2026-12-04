@@ -70,4 +70,7 @@ hibernate {
 
 tasks.withType<Test> {
 	useJUnitPlatform()
+	// Like production (Cloud Run runs in UTC). The tests' H2 database otherwise
+	// shifts "timestamp with time zone" values by the machine's UTC offset.
+	systemProperty("user.timezone", "UTC")
 }

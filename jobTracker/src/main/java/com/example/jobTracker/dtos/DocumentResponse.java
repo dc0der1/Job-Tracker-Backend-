@@ -23,6 +23,8 @@ public class DocumentResponse {
     /** Size in bytes. */
     private long size;
     private Instant uploadedAt;
+    /** Beyond the free plan's limits: can only be deleted. */
+    private boolean locked;
 
     public static DocumentResponse fromModel(DocumentEntity document) {
         return new DocumentResponse(
@@ -31,7 +33,8 @@ public class DocumentResponse {
                 document.getFileName(),
                 document.getType(),
                 document.getSize(),
-                document.getUploadedAt()
+                document.getUploadedAt(),
+                document.isLocked()
         );
     }
 }

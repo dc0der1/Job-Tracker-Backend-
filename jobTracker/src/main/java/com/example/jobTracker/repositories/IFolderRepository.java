@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -20,6 +21,22 @@ public interface IFolderRepository extends JpaRepository<FolderEntity, UUID> {
     List<FolderEntity> findAllByUserIdOrderByCreatedAtAsc(UUID userId);
 
     long countByUserId(UUID userId);
+
+    /** Folders the user can use right now (not locked by the free plan). */
+    long countByUserIdAndLockedFalse(UUID userId);
+
+    long countByUserIdAndLockedTrue(UUID userId);
+
+    @Query("select f.id from FolderEntity f where f.user.id = :userId order by f.createdAt asc, f.id asc")
+    List<UUID> findIdsOldestFirst(@Param("userId") UUID userId);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("update FolderEntity f set f.locked = :locked where f.user.id = :userId")
+    void setLockedForUser(@Param("userId") UUID userId, @Param("locked") boolean locked);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("update FolderEntity f set f.locked = false where f.id in :ids")
+    void unlock(@Param("ids") Collection<UUID> ids);
 
     /** Finds a folder only if it belongs to the given user. */
     Optional<FolderEntity> findByIdAndUserId(UUID id, UUID userId);

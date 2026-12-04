@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -23,6 +24,27 @@ public interface IDocumentRepository extends JpaRepository<DocumentEntity, UUID>
     /** Bytes the user's files take up in total. */
     @Query("select coalesce(sum(d.size), 0) from DocumentEntity d where d.folder.user.id = :userId")
     long sumSizeByUserId(@Param("userId") UUID userId);
+
+    /** Files the user can use right now (not locked by the free plan). */
+    long countByFolderUserIdAndLockedFalse(UUID userId);
+
+    long countByFolderUserIdAndLockedTrue(UUID userId);
+
+    /** Bytes taken by the files the user can use right now. */
+    @Query("select coalesce(sum(d.size), 0) from DocumentEntity d where d.folder.user.id = :userId and d.locked = false")
+    long sumUnlockedSizeByUserId(@Param("userId") UUID userId);
+
+    /** [id, size, folder id] of the user's files, oldest first. */
+    @Query("select d.id, d.size, d.folder.id from DocumentEntity d where d.folder.user.id = :userId order by d.uploadedAt asc, d.id asc")
+    List<Object[]> findSlotsOldestFirst(@Param("userId") UUID userId);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("update DocumentEntity d set d.locked = :locked where d.folder.id in (select f.id from FolderEntity f where f.user.id = :userId)")
+    void setLockedForUser(@Param("userId") UUID userId, @Param("locked") boolean locked);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("update DocumentEntity d set d.locked = false where d.id in :ids")
+    void unlock(@Param("ids") Collection<UUID> ids);
 
     /** Where the folder's files are in file storage. */
     @Query("select d.storageKey from DocumentEntity d where d.folder.id = :folderId")

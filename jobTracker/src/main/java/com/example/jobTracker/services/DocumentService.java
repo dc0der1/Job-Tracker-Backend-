@@ -8,11 +8,13 @@ import com.example.jobTracker.dtos.StartUploadRequest;
 import com.example.jobTracker.entities.DocumentEntity;
 import com.example.jobTracker.entities.DocumentType;
 import com.example.jobTracker.entities.FolderEntity;
+import com.example.jobTracker.entities.Plan;
 import com.example.jobTracker.entities.UserEntity;
 import com.example.jobTracker.exceptions.DocumentNotFoundException;
 import com.example.jobTracker.exceptions.FolderNotFoundException;
 import com.example.jobTracker.exceptions.InvalidDocumentException;
 import com.example.jobTracker.exceptions.LimitReachedException;
+import com.example.jobTracker.exceptions.LockedException;
 import com.example.jobTracker.repositories.IDocumentRepository;
 import com.example.jobTracker.repositories.IFolderRepository;
 import com.example.jobTracker.storage.FileStorage;
@@ -59,16 +61,23 @@ public class DocumentService {
     public static final String FILE_TOO_LARGE = "Please make sure the file is at most 10 MB.";
     public static final String FILE_WRONG_TYPE = "Only PDF and DOCX files can be uploaded.";
     public static final String FILE_NAME_TOO_LONG = "Please make sure the file name is at most 255 characters.";
-    // Per-account limits, so one account can't fill the storage (or the bill).
-    public static final int MAX_FILES_PER_USER = 50;
-    public static final long MAX_STORAGE_PER_USER = 100L * 1024 * 1024;
-    public static final int MAX_FOLDERS_PER_USER = 30;
-    public static final String FILE_LIMIT_REACHED =
-            "You’ve reached the limit of 50 files. Delete some to upload more.";
-    public static final String STORAGE_FULL =
-            "This file would take you over your 100 MB of storage. Delete some files to make room.";
-    public static final String FOLDER_LIMIT_REACHED =
-            "You can have up to 30 folders. Delete one to create another.";
+    // Per-account limits depend on the plan: see Plan.
+
+    public static String fileLimitReached(Plan plan) {
+        return "You’ve reached the limit of " + plan.getMaxFiles() + " files. Delete some to upload more."
+                + plan.upgradeHint("up to " + Plan.PREMIUM.getMaxFiles());
+    }
+
+    public static String storageFull(Plan plan) {
+        return "This file would take you over your " + plan.storageLabel()
+                + " of storage. Delete some files to make room."
+                + plan.upgradeHint(Plan.PREMIUM.storageLabel());
+    }
+
+    public static String folderLimitReached(Plan plan) {
+        return "You can have up to " + plan.getMaxFolders() + " folders. Delete one to create another."
+                + plan.upgradeHint("up to " + Plan.PREMIUM.getMaxFolders());
+    }
 
     public static final String UPLOAD_NOT_FOUND = "The file didn’t finish uploading. Please try again.";
     public static final String ALREADY_UPLOADED = "This file has already been saved.";
@@ -92,8 +101,9 @@ public class DocumentService {
 
     @Transactional
     public FolderEntity createFolder(FolderNameRequest request, UserEntity user) {
-        if (folderRepository.countByUserId(user.getId()) >= MAX_FOLDERS_PER_USER) {
-            throw new LimitReachedException("name", FOLDER_LIMIT_REACHED);
+        Plan plan = user.currentPlan();
+        if (folderRepository.countByUserIdAndLockedFalse(user.getId()) >= plan.getMaxFolders()) {
+            throw new LimitReachedException("name", folderLimitReached(plan));
         }
         FolderEntity folder = FolderEntity.builder()
                 .name(request.getName().trim())
@@ -104,7 +114,7 @@ public class DocumentService {
 
     @Transactional
     public FolderEntity renameFolder(UUID folderId, FolderNameRequest request, UserEntity user) {
-        FolderEntity folder = findOwnedFolder(folderId, user);
+        FolderEntity folder = findUsableFolder(folderId, user);
         folder.setName(request.getName().trim());
         return folderRepository.save(folder);
     }
@@ -124,7 +134,7 @@ public class DocumentService {
     /** Checks the file before it's sent, and returns where the browser should upload it. */
     @Transactional(readOnly = true)
     public SignedUrlResponse startUpload(StartUploadRequest request, UserEntity user) {
-        findOwnedFolder(request.getFolderId(), user);
+        findUsableFolder(request.getFolderId(), user);
         String fileName = validFileName(request.getFileName());
         if (request.getSize() <= 0) throw new InvalidDocumentException(FILE_MISSING);
         if (request.getSize() > MAX_FILE_SIZE) throw new InvalidDocumentException(FILE_TOO_LARGE);
@@ -140,7 +150,7 @@ public class DocumentService {
     /** Saves a file the browser has uploaded, after checking what actually arrived. */
     @Transactional
     public DocumentEntity completeUpload(CompleteUploadRequest request, UserEntity user) {
-        FolderEntity folder = findOwnedFolder(request.getFolderId(), user);
+        FolderEntity folder = findUsableFolder(request.getFolderId(), user);
         String fileName = validFileName(request.getFileName());
         DocumentType type = typeFromName(fileName);
         UUID documentId = request.getDocumentId();
@@ -185,7 +195,7 @@ public class DocumentService {
      */
     @Transactional(readOnly = true)
     public SignedUrlResponse getDownloadUrl(UUID documentId, UserEntity user) {
-        DocumentEntity document = findOwnedDocument(documentId, user);
+        DocumentEntity document = findUsableDocument(documentId, user);
         String disposition = (document.getType() == DocumentType.PDF
                 ? ContentDisposition.inline()
                 : ContentDisposition.attachment())
@@ -200,8 +210,8 @@ public class DocumentService {
     /** Moves a document to another of the user's folders (its file stays where it is). */
     @Transactional
     public DocumentEntity moveDocument(UUID documentId, MoveDocumentRequest request, UserEntity user) {
-        DocumentEntity document = findOwnedDocument(documentId, user);
-        FolderEntity target = findOwnedFolder(request.getFolderId(), user);
+        DocumentEntity document = findUsableDocument(documentId, user);
+        FolderEntity target = findUsableFolder(request.getFolderId(), user);
         document.setFolder(target);
         return documentRepository.save(document);
     }
@@ -224,11 +234,12 @@ public class DocumentService {
 
     /** Throws unless the user can store one more file of this size. */
     private void checkRoomFor(long size, UserEntity user) {
-        if (documentRepository.countByFolderUserId(user.getId()) >= MAX_FILES_PER_USER) {
-            throw new LimitReachedException("file", FILE_LIMIT_REACHED);
+        Plan plan = user.currentPlan();
+        if (documentRepository.countByFolderUserIdAndLockedFalse(user.getId()) >= plan.getMaxFiles()) {
+            throw new LimitReachedException("file", fileLimitReached(plan));
         }
-        if (documentRepository.sumSizeByUserId(user.getId()) + size > MAX_STORAGE_PER_USER) {
-            throw new LimitReachedException("file", STORAGE_FULL);
+        if (documentRepository.sumUnlockedSizeByUserId(user.getId()) + size > plan.getMaxStorage()) {
+            throw new LimitReachedException("file", storageFull(plan));
         }
     }
 
@@ -265,6 +276,20 @@ public class DocumentService {
     private FolderEntity findOwnedFolder(UUID folderId, UserEntity user) {
         return folderRepository.findByIdAndUserId(folderId, user.getId())
                 .orElseThrow(() -> new FolderNotFoundException(FOLDER_NOT_FOUND));
+    }
+
+    /** Like {@link #findOwnedFolder}, but refuses a folder locked by the free plan. */
+    private FolderEntity findUsableFolder(UUID folderId, UserEntity user) {
+        FolderEntity folder = findOwnedFolder(folderId, user);
+        if (folder.isLocked()) throw new LockedException(LockedException.FOLDER);
+        return folder;
+    }
+
+    /** Like {@link #findOwnedDocument}, but refuses a file locked by the free plan. */
+    private DocumentEntity findUsableDocument(UUID documentId, UserEntity user) {
+        DocumentEntity document = findOwnedDocument(documentId, user);
+        if (document.isLocked()) throw new LockedException(LockedException.FILE);
+        return document;
     }
 
     private DocumentEntity findOwnedDocument(UUID documentId, UserEntity user) {

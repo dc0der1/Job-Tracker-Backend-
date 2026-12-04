@@ -74,6 +74,11 @@ public class GlobalException {
         return ResponseEntity.badRequest().body(errorMessage(e.getField(), e.getMessage()));
     }
 
+    @ExceptionHandler(LockedException.class)
+    public ResponseEntity<?> handleLocked(LockedException e) {
+        return ResponseEntity.status(423).body(errorMessage("locked", e.getMessage()));
+    }
+
     @ExceptionHandler(InvalidDocumentException.class)
     public ResponseEntity<?> handleInvalidDocument(InvalidDocumentException e) {
         return ResponseEntity.badRequest().body(errorMessage("file", e.getMessage()));

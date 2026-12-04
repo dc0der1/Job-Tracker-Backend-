@@ -1,6 +1,7 @@
 package com.example.jobTracker.entities;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.ColumnDefault;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -9,6 +10,7 @@ import org.jspecify.annotations.NullMarked;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.Date;
 import java.util.List;
@@ -39,6 +41,29 @@ public class UserEntity implements UserDetails {
 
     @Column(updatable = false)
     private final Date createdAt = new Date();
+
+    /**
+     * Premium lasts until this moment; null or past means the free plan. A
+     * payment (or a manual grant) moves it forward, so passes, monthly and
+     * yearly subscriptions all work the same way.
+     */
+    private Instant premiumUntil;
+
+    /**
+     * When the free plan's limits were last applied (items beyond them locked).
+     * Null while on Premium, or before the first request on the free plan.
+     */
+    private Instant locksAppliedAt;
+
+    /** The one-time "choose what to keep" (or "keep the oldest") since Premium ended has been used. */
+    @ColumnDefault("false")
+    @Column(nullable = false)
+    private boolean freeChoiceUsed;
+
+    /** The plan in effect right now. */
+    public Plan currentPlan() {
+        return premiumUntil != null && premiumUntil.isAfter(Instant.now()) ? Plan.PREMIUM : Plan.FREE;
+    }
 
     @OneToMany
     @JoinColumn(name = "user_id")

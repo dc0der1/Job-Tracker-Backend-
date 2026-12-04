@@ -3,6 +3,7 @@ package com.example.jobTracker.security;
 import com.example.jobTracker.entities.UserEntity;
 import com.example.jobTracker.exceptions.UserNotFoundException;
 import com.example.jobTracker.services.JwtService;
+import com.example.jobTracker.services.PlanLockService;
 import com.example.jobTracker.services.UserService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -30,6 +31,7 @@ public class CustomAuthenticationFilter extends OncePerRequestFilter {
 
     private final UserService userService;
     private final JwtService jwtService;
+    private final PlanLockService planLockService;
 
     protected void doFilterInternal(
             @NonNull HttpServletRequest request,
@@ -62,6 +64,10 @@ public class CustomAuthenticationFilter extends OncePerRequestFilter {
             response.setStatus(401);
             return;
         }
+
+        // Premium ended or started since the last request: lock or unlock items
+        // before anything reads them.
+        if (PlanLockService.needsSync(user)) planLockService.sync(user);
 
         SecurityContextHolder.getContext()
                 .setAuthentication(new UsernamePasswordAuthenticationToken(

@@ -4,7 +4,10 @@ import com.example.jobTracker.dtos.CreateKanbanRequest;
 import com.example.jobTracker.dtos.UpdateKanbanRequest;
 import com.example.jobTracker.entities.ColumnEntity;
 import com.example.jobTracker.entities.KanbanEntity;
+import com.example.jobTracker.entities.Plan;
 import com.example.jobTracker.entities.UserEntity;
+import com.example.jobTracker.exceptions.LimitReachedException;
+import com.example.jobTracker.exceptions.LockedException;
 import com.example.jobTracker.exceptions.KanbanNotFoundException;
 import com.example.jobTracker.repositories.IKanbanRepository;
 import com.example.jobTracker.repositories.IUserRepository;
@@ -24,6 +27,11 @@ public class KanbanService {
     /** Every new board starts with these columns, in this order. */
     public static final List<String> DEFAULT_COLUMNS = List.of("Applied", "Interviewed", "Followed up", "Offer");
 
+    public static String boardLimitReached(Plan plan) {
+        return "You can have up to " + plan.getMaxBoards() + " boards. Delete one to create another."
+                + plan.upgradeHint("up to " + Plan.PREMIUM.getMaxBoards());
+    }
+
     private final IKanbanRepository kanbanRepository;
     private final IUserRepository userRepository;
 
@@ -32,6 +40,11 @@ public class KanbanService {
 
         Optional<UserEntity> optionalUser = Optional.of(userRepository.findByEmail(user.getEmail())
                 .orElseThrow(() -> new UsernameNotFoundException("User was not found!")));
+
+        Plan plan = optionalUser.get().currentPlan();
+        if (kanbanRepository.countByUserIdAndLockedFalse(optionalUser.get().getId()) >= plan.getMaxBoards()) {
+            throw new LimitReachedException("title", boardLimitReached(plan));
+        }
 
         KanbanEntity kanban = KanbanEntity.builder()
                 .kanbanTitle(request.getTitle())
@@ -53,14 +66,14 @@ public class KanbanService {
     /** One of the user's boards, with its columns and jobs loaded. */
     @Transactional(readOnly = true)
     public KanbanEntity getKanban(UUID kanbanId, UserEntity user) {
-        KanbanEntity kanban = findOwnedKanban(kanbanId, user);
+        KanbanEntity kanban = findUsableKanban(kanbanId, user);
         kanban.getColumns().forEach(column -> column.getJobs().size());
         return kanban;
     }
 
     @Transactional
     public KanbanEntity updateKanban(UUID kanbanId, UpdateKanbanRequest request, UserEntity user) {
-        KanbanEntity kanban = findOwnedKanban(kanbanId, user);
+        KanbanEntity kanban = findUsableKanban(kanbanId, user);
         kanban.setKanbanTitle(request.getTitle().trim());
         String description = request.getDescription();
         kanban.setKanbanDescription(description == null || description.isBlank() ? null : description.trim());
@@ -71,6 +84,12 @@ public class KanbanService {
     @Transactional
     public void deleteKanban(UUID kanbanId, UserEntity user) {
         kanbanRepository.delete(findOwnedKanban(kanbanId, user));
+    }
+
+    private KanbanEntity findUsableKanban(UUID kanbanId, UserEntity user) {
+        KanbanEntity kanban = findOwnedKanban(kanbanId, user);
+        if (kanban.isLocked()) throw new LockedException(LockedException.BOARD);
+        return kanban;
     }
 
     private KanbanEntity findOwnedKanban(UUID kanbanId, UserEntity user) {

@@ -1,5 +1,6 @@
 package com.example.jobTracker.entities;
 
+import org.hibernate.annotations.ColumnDefault;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -27,6 +28,16 @@ public class FolderEntity {
     @Column(nullable = false, updatable = false)
     @Builder.Default
     private Instant createdAt = Instant.now();
+
+    /**
+     * Locked on the free plan: kept, and listed, but not usable until the
+     * account has Premium again (see PlanLockService). Deleting is always allowed.
+     * The default fills existing rows when the column is added.
+     */
+    @Builder.Default
+    @ColumnDefault("false")
+    @Column(nullable = false)
+    private boolean locked = false;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false)

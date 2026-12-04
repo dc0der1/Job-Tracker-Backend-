@@ -1,5 +1,6 @@
 package com.example.jobTracker.services;
 
+import com.example.jobTracker.exceptions.LockedException;
 import com.example.jobTracker.dtos.CreateJobRequest;
 import com.example.jobTracker.dtos.JobDetailsRequest;
 import com.example.jobTracker.dtos.MoveJobRequest;
@@ -136,12 +137,16 @@ public class JobService {
     }
 
     private JobEntity findOwnedJob(UUID jobId, UserEntity user) {
-        return jobRepository.findByIdAndColumnKanbanUserId(jobId, user.getId())
+        JobEntity job = jobRepository.findByIdAndColumnKanbanUserId(jobId, user.getId())
                 .orElseThrow(() -> new JobNotFoundException(JOB_NOT_FOUND));
+        if (job.getColumn().getKanban().isLocked()) throw new LockedException(LockedException.BOARD);
+        return job;
     }
 
     private ColumnEntity findOwnedColumn(UUID columnId, UserEntity user) {
-        return columnRepository.findByIdAndKanbanUserId(columnId, user.getId())
+        ColumnEntity column = columnRepository.findByIdAndKanbanUserId(columnId, user.getId())
                 .orElseThrow(() -> new ColumnNotFoundException(ColumnService.COLUMN_NOT_FOUND));
+        if (column.getKanban().isLocked()) throw new LockedException(LockedException.BOARD);
+        return column;
     }
 }

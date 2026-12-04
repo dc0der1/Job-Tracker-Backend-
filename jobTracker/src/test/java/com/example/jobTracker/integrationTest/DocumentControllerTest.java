@@ -1,5 +1,6 @@
 package com.example.jobTracker.integrationTest;
 
+import com.example.jobTracker.entities.Plan;
 import com.example.jobTracker.entities.UserEntity;
 import com.example.jobTracker.repositories.IDocumentRepository;
 import com.example.jobTracker.repositories.IFolderRepository;
@@ -23,6 +24,8 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.UUID;
@@ -471,11 +474,11 @@ public class DocumentControllerTest {
     @Test
     void uploads_stopAtTheFileLimit() throws Exception {
         String folder = createFolder("Tech", token);
-        for (int i = 0; i < DocumentService.MAX_FILES_PER_USER; i++) storedFile(folder, 10);
+        for (int i = 0; i < Plan.FREE.getMaxFiles(); i++) storedFile(folder, 10);
 
         startUpload(folder, "CV.pdf", PDF.length, token)
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.file").value(DocumentService.FILE_LIMIT_REACHED));
+                .andExpect(jsonPath("$.file").value(DocumentService.fileLimitReached(Plan.FREE)));
         // Someone else isn't affected.
         startUpload(createFolder("Theirs", otherToken), "CV.pdf", PDF.length, otherToken).andExpect(status().isOk());
     }
@@ -483,11 +486,11 @@ public class DocumentControllerTest {
     @Test
     void uploads_stopAtTheStorageLimit_evenIfItFillsUpDuringTheUpload() throws Exception {
         String folder = createFolder("Tech", token);
-        storedFile(folder, DocumentService.MAX_STORAGE_PER_USER - 5 * 1024 * 1024);
+        storedFile(folder, Plan.FREE.getMaxStorage() - 5 * 1024 * 1024);
 
         startUpload(folder, "Big.pdf", 6 * 1024 * 1024, token)
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.file").value(DocumentService.STORAGE_FULL));
+                .andExpect(jsonPath("$.file").value(DocumentService.storageFull(Plan.FREE)));
 
         // Fits when it starts; another file fills the space before it's completed.
         String ticket = startUpload(folder, "CV.pdf", PDF.length, token)
@@ -496,20 +499,51 @@ public class DocumentControllerTest {
         storedFile(folder, 5 * 1024 * 1024);
         complete(JsonPath.read(ticket, "$.documentId"), folder, "CV.pdf", token)
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.file").value(DocumentService.STORAGE_FULL));
+                .andExpect(jsonPath("$.file").value(DocumentService.storageFull(Plan.FREE)));
         assertTrue(storage.objects.isEmpty(), "the refused upload is removed from storage");
     }
 
     @Test
     void folders_stopAtTheLimit() throws Exception {
-        for (int i = 0; i < DocumentService.MAX_FOLDERS_PER_USER; i++) createFolder("Folder " + i, token);
+        for (int i = 0; i < Plan.FREE.getMaxFolders(); i++) createFolder("Folder " + i, token);
 
         mockMvc.perform(post("/api/folder/create")
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"One more\"}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.name").value(DocumentService.FOLDER_LIMIT_REACHED));
+                .andExpect(jsonPath("$.name").value(DocumentService.folderLimitReached(Plan.FREE)));
+    }
+
+    @Test
+    void limitMessagesOnTheFreePlanMentionPremium() {
+        assertEquals("You’ve reached the limit of 20 files. Delete some to upload more. Premium allows up to 500.",
+                DocumentService.fileLimitReached(Plan.FREE));
+        assertEquals("This file would take you over your 50 MB of storage. Delete some files to make room. Premium allows 1 GB.",
+                DocumentService.storageFull(Plan.FREE));
+        assertEquals("You’ve reached the limit of 500 files. Delete some to upload more.",
+                DocumentService.fileLimitReached(Plan.PREMIUM));
+    }
+
+    @Test
+    void premium_raisesTheLimits_untilItRunsOut() throws Exception {
+        String folder = createFolder("Tech", token);
+        for (int i = 0; i < Plan.FREE.getMaxFiles(); i++) storedFile(folder, 10);
+        startUpload(folder, "CV.pdf", PDF.length, token).andExpect(status().isBadRequest());
+
+        setPremiumUntil("test@gmail.com", Instant.now().plus(Duration.ofDays(30)));
+        startUpload(folder, "CV.pdf", PDF.length, token).andExpect(status().isOk());
+
+        setPremiumUntil("test@gmail.com", Instant.now().minus(Duration.ofMinutes(1)));
+        startUpload(folder, "CV.pdf", PDF.length, token)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.file").value(DocumentService.fileLimitReached(Plan.FREE)));
+    }
+
+    private void setPremiumUntil(String email, Instant until) {
+        UserEntity user = userRepository.findByEmail(email).orElseThrow();
+        user.setPremiumUntil(until);
+        userRepository.save(user);
     }
 
     @Test

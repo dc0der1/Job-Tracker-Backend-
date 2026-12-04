@@ -1,6 +1,9 @@
 package com.example.jobTracker.entities;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.ColumnDefault;
+
+import java.time.Instant;
 import lombok.*;
 
 import java.util.ArrayList;
@@ -19,6 +22,21 @@ public class KanbanEntity {
     private final UUID id = UUID.randomUUID();
     private String kanbanTitle;
     private String kanbanDescription;
+
+    /** Null for boards made before this was recorded; they count as the oldest. */
+    @Builder.Default
+    @Column(updatable = false)
+    private Instant createdAt = Instant.now();
+
+    /**
+     * Locked on the free plan: kept, and listed, but not usable until the
+     * account has Premium again (see PlanLockService). Deleting is always allowed.
+     * The default fills existing rows when the column is added.
+     */
+    @Builder.Default
+    @ColumnDefault("false")
+    @Column(nullable = false)
+    private boolean locked = false;
 
     @ManyToOne
     @JoinColumn(name = "user_id")
