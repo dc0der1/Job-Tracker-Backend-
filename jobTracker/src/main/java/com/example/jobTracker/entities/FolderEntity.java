@@ -33,9 +33,9 @@ public class FolderEntity {
     private UserEntity user;
 
     /**
-     * The folder's documents (details only; the file bytes live in
-     * {@link DocumentContentEntity}). Deleting a folder deletes them with bulk
-     * queries in the service, so no cascade here.
+     * The folder's documents (details only; the files are in file storage).
+     * Deleting a folder deletes them with bulk queries in the service, so no
+     * cascade here.
      */
     @Builder.Default
     @OneToMany(mappedBy = "folder")

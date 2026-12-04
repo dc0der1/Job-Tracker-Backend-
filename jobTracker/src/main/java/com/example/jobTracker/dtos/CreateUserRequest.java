@@ -30,4 +30,11 @@ public class CreateUserRequest {
             message = "Your password has to have all these criteria. At least one upper & lowercase, number, special symbol and 8 characters long."
     )
     private String password;
+
+    /** From the sign-up form's Cloudflare Turnstile widget; checked by TurnstileVerifier. */
+    private String turnstileToken;
+
+    public CreateUserRequest(String username, String email, String password) {
+        this(username, email, password, null);
+    }
 }

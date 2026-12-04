@@ -1,0 +1,246 @@
+> Task :compileJava UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+> Task :compileTestJava
+> Task :processTestResources NO-SOURCE
+> Task :testClasses
+
+> Task :processTestAot
+18:57:17.361 [main] INFO org.springframework.test.context.aot.TestClassScanner -- Scanning for Spring test classes in all packages in classpath roots [C:\Users\WassupBaby\Desktop\jobTracker\jobTracker\build\classes\java\test]
+18:57:18.005 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.example.jobTracker.JobTrackerApplicationTests]: JobTrackerApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+18:57:18.178 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.example.jobTracker.JobTrackerApplication for test class com.example.jobTracker.JobTrackerApplicationTests
+18:57:18.369 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.example.jobTracker.integrationTest.AbuseProtectionTest]: AbuseProtectionTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+18:57:18.416 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.example.jobTracker.JobTrackerApplication for test class com.example.jobTracker.integrationTest.AbuseProtectionTest
+18:57:18.420 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.example.jobTracker.integrationTest.ColumnControllerTest]: ColumnControllerTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+18:57:18.425 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.example.jobTracker.JobTrackerApplication for test class com.example.jobTracker.integrationTest.ColumnControllerTest
+18:57:18.428 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.example.jobTracker.integrationTest.DocumentControllerTest]: DocumentControllerTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+18:57:18.431 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.example.jobTracker.JobTrackerApplication for test class com.example.jobTracker.integrationTest.DocumentControllerTest
+18:57:18.434 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.example.jobTracker.integrationTest.GoogleLoginControllerTest]: GoogleLoginControllerTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+18:57:18.452 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.example.jobTracker.JobTrackerApplication for test class com.example.jobTracker.integrationTest.GoogleLoginControllerTest
+18:57:18.456 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.example.jobTracker.integrationTest.JobControllerTest]: JobControllerTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+18:57:18.460 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.example.jobTracker.JobTrackerApplication for test class com.example.jobTracker.integrationTest.JobControllerTest
+18:57:18.462 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.example.jobTracker.integrationTest.KanbanControllerTest]: KanbanControllerTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+18:57:18.465 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.example.jobTracker.JobTrackerApplication for test class com.example.jobTracker.integrationTest.KanbanControllerTest
+18:57:18.467 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.example.jobTracker.integrationTest.KanbanManagementControllerTest]: KanbanManagementControllerTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+18:57:18.470 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.example.jobTracker.JobTrackerApplication for test class com.example.jobTracker.integrationTest.KanbanManagementControllerTest
+18:57:18.473 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.example.jobTracker.integrationTest.SecurityHardeningTest]: SecurityHardeningTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+18:57:18.476 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.example.jobTracker.JobTrackerApplication for test class com.example.jobTracker.integrationTest.SecurityHardeningTest
+18:57:18.479 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.example.jobTracker.integrationTest.UserControllerTest]: UserControllerTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+18:57:18.481 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.example.jobTracker.JobTrackerApplication for test class com.example.jobTracker.integrationTest.UserControllerTest
+18:57:18.484 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.example.jobTracker.repositoriesTest.UserRepositoryTest]: UserRepositoryTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+18:57:18.528 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.example.jobTracker.JobTrackerApplication for test class com.example.jobTracker.repositoriesTest.UserRepositoryTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.2.0)
+
+2026-12-03T18:57:18.934+01:00  INFO 14764 --- [jobTracker] [           main] c.e.j.JobTrackerApplicationTests         : Starting JobTrackerApplicationTests using Java 25.0.1 with PID 14764 (C:\Users\WassupBaby\Desktop\jobTracker\jobTracker\build\classes\java\test started by WassupBaby in C:\Users\WassupBaby\Desktop\jobTracker\jobTracker)
+2026-12-03T18:57:18.936+01:00  INFO 14764 --- [jobTracker] [           main] c.e.j.JobTrackerApplicationTests         : The following 1 profile is active: "test"
+2026-12-03T18:57:19.852+01:00  INFO 14764 --- [jobTracker] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-03T18:57:19.948+01:00  INFO 14764 --- [jobTracker] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 83 ms. Found 6 JPA repository interfaces.
+2026-12-03T18:57:21.370+01:00  INFO 14764 --- [jobTracker] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: AotMetamodel]
+2026-12-03T18:57:21.445+01:00  INFO 14764 --- [jobTracker] [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.15.Final
+2026-12-03T18:57:22.055+01:00  INFO 14764 --- [jobTracker] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-03T18:57:22.083+01:00  WARN 14764 --- [jobTracker] [           main] org.hibernate.orm.deprecation            : HHH90000025: PostgreSQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2026-12-03T18:57:22.100+01:00  INFO 14764 --- [jobTracker] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [undefined/unknown]
+	Database driver: undefined/unknown
+	Database dialect: PostgreSQLDialect
+	Database version: 14.0
+	Default catalog/schema: unknown/unknown
+	Autocommit mode: undefined/unknown
+	Isolation level: <unknown>
+	JDBC fetch size: undefined/unknown
+	Pool: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-03T18:57:23.355+01:00  INFO 14764 --- [jobTracker] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-03T18:57:24.150+01:00  INFO 14764 --- [jobTracker] [           main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-03T18:57:25.562+01:00  INFO 14764 --- [jobTracker] [           main] o.s.t.c.aot.TestContextAotGenerator      : Skipping AOT processing due to the presence of @DisabledInAotMode for test classes [com.example.jobTracker.integrationTest.AbuseProtectionTest]
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.2.0)
+
+2026-12-03T18:57:25.595+01:00  INFO 14764 --- [jobTracker] [           main] c.e.j.i.ColumnControllerTest             : Starting ColumnControllerTest using Java 25.0.1 with PID 14764 (C:\Users\WassupBaby\Desktop\jobTracker\jobTracker\build\classes\java\test started by WassupBaby in C:\Users\WassupBaby\Desktop\jobTracker\jobTracker)
+2026-12-03T18:57:25.595+01:00  INFO 14764 --- [jobTracker] [           main] c.e.j.i.ColumnControllerTest             : The following 1 profile is active: "test"
+2026-12-03T18:57:25.829+01:00  INFO 14764 --- [jobTracker] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-03T18:57:25.858+01:00  INFO 14764 --- [jobTracker] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 26 ms. Found 6 JPA repository interfaces.
+2026-12-03T18:57:25.992+01:00  INFO 14764 --- [jobTracker] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: AotMetamodel]
+2026-12-03T18:57:26.018+01:00  INFO 14764 --- [jobTracker] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-03T18:57:26.019+01:00  WARN 14764 --- [jobTracker] [           main] org.hibernate.orm.deprecation            : HHH90000025: PostgreSQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2026-12-03T18:57:26.019+01:00  INFO 14764 --- [jobTracker] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [undefined/unknown]
+	Database driver: undefined/unknown
+	Database dialect: PostgreSQLDialect
+	Database version: 14.0
+	Default catalog/schema: unknown/unknown
+	Autocommit mode: undefined/unknown
+	Isolation level: <unknown>
+	JDBC fetch size: undefined/unknown
+	Pool: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-03T18:57:26.118+01:00  INFO 14764 --- [jobTracker] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.2.0)
+
+2026-12-03T18:57:26.883+01:00  INFO 14764 --- [jobTracker] [           main] c.e.j.i.DocumentControllerTest           : Starting DocumentControllerTest using Java 25.0.1 with PID 14764 (C:\Users\WassupBaby\Desktop\jobTracker\jobTracker\build\classes\java\test started by WassupBaby in C:\Users\WassupBaby\Desktop\jobTracker\jobTracker)
+2026-12-03T18:57:26.883+01:00  INFO 14764 --- [jobTracker] [           main] c.e.j.i.DocumentControllerTest           : The following 1 profile is active: "test"
+2026-12-03T18:57:27.118+01:00  INFO 14764 --- [jobTracker] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-03T18:57:27.161+01:00  INFO 14764 --- [jobTracker] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 40 ms. Found 6 JPA repository interfaces.
+2026-12-03T18:57:27.261+01:00  INFO 14764 --- [jobTracker] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: AotMetamodel]
+2026-12-03T18:57:27.290+01:00  INFO 14764 --- [jobTracker] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-03T18:57:27.292+01:00  WARN 14764 --- [jobTracker] [           main] org.hibernate.orm.deprecation            : HHH90000025: PostgreSQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2026-12-03T18:57:27.292+01:00  INFO 14764 --- [jobTracker] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [undefined/unknown]
+	Database driver: undefined/unknown
+	Database dialect: PostgreSQLDialect
+	Database version: 14.0
+	Default catalog/schema: unknown/unknown
+	Autocommit mode: undefined/unknown
+	Isolation level: <unknown>
+	JDBC fetch size: undefined/unknown
+	Pool: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-03T18:57:27.370+01:00  INFO 14764 --- [jobTracker] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.2.0)
+
+2026-12-03T18:57:28.024+01:00  INFO 14764 --- [jobTracker] [           main] c.e.j.i.GoogleLoginControllerTest        : Starting GoogleLoginControllerTest using Java 25.0.1 with PID 14764 (C:\Users\WassupBaby\Desktop\jobTracker\jobTracker\build\classes\java\test started by WassupBaby in C:\Users\WassupBaby\Desktop\jobTracker\jobTracker)
+2026-12-03T18:57:28.024+01:00  INFO 14764 --- [jobTracker] [           main] c.e.j.i.GoogleLoginControllerTest        : The following 1 profile is active: "test"
+2026-12-03T18:57:28.201+01:00  INFO 14764 --- [jobTracker] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-03T18:57:28.226+01:00  INFO 14764 --- [jobTracker] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 22 ms. Found 6 JPA repository interfaces.
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\WassupBaby\.gradle\caches\modules-2\files-2.1\net.bytebuddy\byte-buddy-agent\1.18.17\16c2b8827ef3d3bd0009885203ab81498b04b0a8\byte-buddy-agent-1.18.17.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+2026-12-03T18:57:28.785+01:00  INFO 14764 --- [jobTracker] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: AotMetamodel]
+2026-12-03T18:57:28.807+01:00  INFO 14764 --- [jobTracker] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-03T18:57:28.809+01:00  WARN 14764 --- [jobTracker] [           main] org.hibernate.orm.deprecation            : HHH90000025: PostgreSQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2026-12-03T18:57:28.809+01:00  INFO 14764 --- [jobTracker] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [undefined/unknown]
+	Database driver: undefined/unknown
+	Database dialect: PostgreSQLDialect
+	Database version: 14.0
+	Default catalog/schema: unknown/unknown
+	Autocommit mode: undefined/unknown
+	Isolation level: <unknown>
+	JDBC fetch size: undefined/unknown
+	Pool: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-03T18:57:28.879+01:00  INFO 14764 --- [jobTracker] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.2.0)
+
+2026-12-03T18:57:29.480+01:00  INFO 14764 --- [jobTracker] [           main] c.e.j.r.UserRepositoryTest               : Starting UserRepositoryTest using Java 25.0.1 with PID 14764 (C:\Users\WassupBaby\Desktop\jobTracker\jobTracker\build\classes\java\test started by WassupBaby in C:\Users\WassupBaby\Desktop\jobTracker\jobTracker)
+2026-12-03T18:57:29.480+01:00  INFO 14764 --- [jobTracker] [           main] c.e.j.r.UserRepositoryTest               : No active profile set, falling back to 1 default profile: "default"
+2026-12-03T18:57:29.592+01:00  INFO 14764 --- [jobTracker] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-03T18:57:29.619+01:00  INFO 14764 --- [jobTracker] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 24 ms. Found 6 JPA repository interfaces.
+2026-12-03T18:57:29.632+01:00  INFO 14764 --- [jobTracker] [           main] beddedDataSourceBeanFactoryPostProcessor : Replacing 'dataSource' DataSource bean with embedded version
+2026-12-03T18:57:29.670+01:00  INFO 14764 --- [jobTracker] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: AotMetamodel]
+2026-12-03T18:57:29.714+01:00  INFO 14764 --- [jobTracker] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-03T18:57:29.718+01:00  WARN 14764 --- [jobTracker] [           main] org.hibernate.orm.deprecation            : HHH90000025: SpringDataJpaAotDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2026-12-03T18:57:29.719+01:00  INFO 14764 --- [jobTracker] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [undefined/unknown]
+	Database driver: undefined/unknown
+	Database dialect: SpringDataJpaAotDialect
+	Database version: 1.0
+	Default catalog/schema: unknown/unknown
+	Autocommit mode: undefined/unknown
+	Isolation level: <unknown>
+	JDBC fetch size: undefined/unknown
+	Pool: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-03T18:57:29.856+01:00  INFO 14764 --- [jobTracker] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+
+> Task :compileAotTestJava
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+
+> Task :processAotTestResources
+> Task :aotTestClasses
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :test
+
+AbuseProtectionTest > sixthSignUpInAnHourFromOneAddressIsRefused_butOthersCanStillSignUp() FAILED
+    java.lang.AssertionError at AbuseProtectionTest.java:185
+
+2026-12-03T18:57:56.092+01:00  INFO 9248 --- [jobTracker] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-03T18:57:56.093+01:00 ERROR 9248 --- [jobTracker] [ionShutdownHook] org.hibernate.orm.core                   : HHH000478: Unsuccessful: set client_min_messages = WARNING
+2026-12-03T18:57:56.097+01:00  INFO 9248 --- [jobTracker] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-03T18:57:56.098+01:00  INFO 9248 --- [jobTracker] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+2026-12-03T18:57:56.101+01:00  INFO 9248 --- [jobTracker] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-03T18:57:56.101+01:00 ERROR 9248 --- [jobTracker] [ionShutdownHook] org.hibernate.orm.core                   : HHH000478: Unsuccessful: set client_min_messages = WARNING
+2026-12-03T18:57:56.102+01:00  INFO 9248 --- [jobTracker] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Shutdown initiated...
+2026-12-03T18:57:56.102+01:00  INFO 9248 --- [jobTracker] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Shutdown completed.
+2026-12-03T18:57:56.103+01:00  INFO 9248 --- [jobTracker] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-03T18:57:56.104+01:00 ERROR 9248 --- [jobTracker] [ionShutdownHook] org.hibernate.orm.core                   : HHH000478: Unsuccessful: set client_min_messages = WARNING
+2026-12-03T18:57:56.104+01:00  INFO 9248 --- [jobTracker] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Shutdown initiated...
+2026-12-03T18:57:56.105+01:00  INFO 9248 --- [jobTracker] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Shutdown completed.
+2026-12-03T18:57:56.106+01:00  INFO 9248 --- [jobTracker] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-03T18:57:56.106+01:00 ERROR 9248 --- [jobTracker] [ionShutdownHook] org.hibernate.orm.core                   : HHH000478: Unsuccessful: set client_min_messages = WARNING
+2026-12-03T18:57:56.106+01:00  INFO 9248 --- [jobTracker] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-4 - Shutdown initiated...
+2026-12-03T18:57:56.107+01:00  INFO 9248 --- [jobTracker] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-4 - Shutdown completed.
+2026-12-03T18:57:56.108+01:00  INFO 9248 --- [jobTracker] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-03T18:57:56.108+01:00 ERROR 9248 --- [jobTracker] [ionShutdownHook] org.hibernate.orm.core                   : HHH000478: Unsuccessful: set client_min_messages = WARNING
+2026-12-03T18:57:56.109+01:00  INFO 9248 --- [jobTracker] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-5 - Shutdown initiated...
+2026-12-03T18:57:56.109+01:00  INFO 9248 --- [jobTracker] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-5 - Shutdown completed.
+2026-12-03T18:57:56.110+01:00  INFO 9248 --- [jobTracker] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+
+> Task :test
+
+153 tests completed, 1 failed
+
+> Task :test FAILED
+
+[Incubating] Problems report is available at: file:///C:/Users/WassupBaby/Desktop/jobTracker/jobTracker/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':test'.
+> There were failing tests. See the report at: file:///C:/Users/WassupBaby/Desktop/jobTracker/jobTracker/build/reports/tests/test/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 44s
+7 actionable tasks: 5 executed, 2 up-to-date

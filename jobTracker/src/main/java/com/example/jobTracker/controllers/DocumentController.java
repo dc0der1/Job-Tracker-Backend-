@@ -1,24 +1,21 @@
 package com.example.jobTracker.controllers;
 
+import com.example.jobTracker.dtos.CompleteUploadRequest;
 import com.example.jobTracker.dtos.DocumentResponse;
 import com.example.jobTracker.dtos.MoveDocumentRequest;
+import com.example.jobTracker.dtos.SignedUrlResponse;
+import com.example.jobTracker.dtos.StartUploadRequest;
 import com.example.jobTracker.entities.DocumentEntity;
-import com.example.jobTracker.entities.DocumentType;
 import com.example.jobTracker.entities.UserEntity;
 import com.example.jobTracker.services.DocumentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.CacheControl;
-import org.springframework.http.ContentDisposition;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.net.URI;
-import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 
 @RestController
@@ -28,43 +25,38 @@ public class DocumentController {
 
     private final DocumentService documentService;
 
-    /** Multipart form with "folderId" and "file" (a PDF or DOCX of at most 10 MB). */
-    @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<?> uploadDocument(
-            @RequestParam UUID folderId,
-            @RequestParam MultipartFile file,
+    /**
+     * Step 1 of an upload: checks the file's name and size and returns a signed
+     * URL the browser PUTs the file to (it never passes through this API).
+     */
+    @PostMapping("/upload-url")
+    public ResponseEntity<SignedUrlResponse> startUpload(
+            @RequestBody @Valid StartUploadRequest request,
             @AuthenticationPrincipal UserEntity user
     ) {
-        DocumentEntity document = documentService.uploadDocument(folderId, file, user);
-        return ResponseEntity.created(URI.create("/api/document/" + document.getId() + "/file"))
+        return ResponseEntity.ok(documentService.startUpload(request, user));
+    }
+
+    /** Step 2: checks the uploaded file and saves it in the folder. */
+    @PostMapping("/complete")
+    public ResponseEntity<DocumentResponse> completeUpload(
+            @RequestBody @Valid CompleteUploadRequest request,
+            @AuthenticationPrincipal UserEntity user
+    ) {
+        DocumentEntity document = documentService.completeUpload(request, user);
+        return ResponseEntity.created(URI.create("/api/document/" + document.getId() + "/download-url"))
                 .body(DocumentResponse.fromModel(document));
     }
 
-    /**
-     * The file itself. PDFs are sent "inline" so a browser can show them;
-     * DOCX files as an attachment, since browsers can't.
-     */
-    @GetMapping("/{documentId}/file")
-    public ResponseEntity<byte[]> getDocumentFile(
+    /** A link to the file that works for a few minutes: PDFs open in the browser, DOCX files download. */
+    @GetMapping("/{documentId}/download-url")
+    public ResponseEntity<SignedUrlResponse> getDownloadUrl(
             @PathVariable UUID documentId,
             @AuthenticationPrincipal UserEntity user
     ) {
-        DocumentService.DocumentFile file = documentService.getDocumentFile(documentId, user);
-        DocumentEntity document = file.document();
-
-        ContentDisposition disposition = (document.getType() == DocumentType.PDF
-                ? ContentDisposition.inline()
-                : ContentDisposition.attachment())
-                .filename(document.getFileName(), StandardCharsets.UTF_8)
-                .build();
-
         return ResponseEntity.ok()
-                .contentType(MediaType.parseMediaType(document.getType().getContentType()))
-                .contentLength(file.data().length)
-                .header(HttpHeaders.CONTENT_DISPOSITION, disposition.toString())
-                .header("X-Content-Type-Options", "nosniff")
-                .cacheControl(CacheControl.noStore().cachePrivate())
-                .body(file.data());
+                .cacheControl(CacheControl.noStore())
+                .body(documentService.getDownloadUrl(documentId, user));
     }
 
     /** Moves the document to another of the user's folders; returns it with its new folderId. */

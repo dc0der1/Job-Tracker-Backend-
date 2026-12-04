@@ -2,7 +2,6 @@ package com.example.jobTracker.integrationTest;
 
 import com.example.jobTracker.entities.UserEntity;
 import com.example.jobTracker.repositories.IColumnRepository;
-import com.example.jobTracker.repositories.IDocumentContentRepository;
 import com.example.jobTracker.repositories.IDocumentRepository;
 import com.example.jobTracker.repositories.IFolderRepository;
 import com.example.jobTracker.repositories.IJobRepository;
@@ -42,7 +41,6 @@ public class SecurityHardeningTest {
     @Autowired private IJobRepository jobRepository;
     @Autowired private IFolderRepository folderRepository;
     @Autowired private IDocumentRepository documentRepository;
-    @Autowired private IDocumentContentRepository contentRepository;
     @Autowired private JwtService jwtService;
     @Autowired private PasswordEncoder passwordEncoder;
 
@@ -59,7 +57,6 @@ public class SecurityHardeningTest {
 
     @AfterEach
     void cleanUp() {
-        contentRepository.deleteAll();
         documentRepository.deleteAll();
         folderRepository.deleteAll();
         jobRepository.deleteAll();

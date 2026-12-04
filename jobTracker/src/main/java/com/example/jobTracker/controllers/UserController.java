@@ -5,8 +5,11 @@ import com.example.jobTracker.dtos.GoogleLoginRequest;
 import com.example.jobTracker.dtos.LoginRequest;
 import com.example.jobTracker.dtos.UserResponse;
 import com.example.jobTracker.entities.UserEntity;
+import com.example.jobTracker.security.ClientIpFilter;
+import com.example.jobTracker.security.TurnstileVerifier;
 import com.example.jobTracker.services.GoogleAuthService;
 import com.example.jobTracker.services.UserService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -24,9 +27,12 @@ public class UserController {
 
     private final UserService userService;
     private final GoogleAuthService googleAuthService;
+    private final TurnstileVerifier turnstile;
 
+    /** Needs a Turnstile token from the sign-up form's human check (when Turnstile is configured). */
     @PostMapping("/register")
-    public ResponseEntity<?> registerUser(@RequestBody @Valid CreateUserRequest request) {
+    public ResponseEntity<?> registerUser(@RequestBody @Valid CreateUserRequest request, HttpServletRequest http) {
+        turnstile.verify(request.getTurnstileToken(), ClientIpFilter.of(http));
         UserEntity user = userService.createUser(request);
         return ResponseEntity.created(URI.create("/api/user/register"))
                 .body(UserResponse.fromModel(user));

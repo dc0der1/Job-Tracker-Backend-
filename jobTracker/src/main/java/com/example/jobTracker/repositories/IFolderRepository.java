@@ -19,6 +19,8 @@ public interface IFolderRepository extends JpaRepository<FolderEntity, UUID> {
     @EntityGraph(attributePaths = "documents")
     List<FolderEntity> findAllByUserIdOrderByCreatedAtAsc(UUID userId);
 
+    long countByUserId(UUID userId);
+
     /** Finds a folder only if it belongs to the given user. */
     Optional<FolderEntity> findByIdAndUserId(UUID id, UUID userId);
 

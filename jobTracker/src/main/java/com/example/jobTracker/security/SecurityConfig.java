@@ -34,8 +34,11 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(
             HttpSecurity http,
             JwtService jwtService,
-            UserService userService
+            UserService userService,
+            @Value("${api.proxy-secret:}") String proxySecret,
+            @Value("${rate-limit.enabled:true}") boolean rateLimitEnabled
     ) {
+        CustomAuthenticationFilter authentication = new CustomAuthenticationFilter(userService, jwtService);
         http
                 // CSRF protection is off on purpose. CSRF abuses credentials a browser
                 // sends automatically (cookies). This API is authenticated only by the
@@ -57,10 +60,14 @@ public class SecurityConfig {
                         .anyRequest().authenticated())
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .addFilterBefore(
-                        new CustomAuthenticationFilter(userService, jwtService),
-                        OAuth2LoginAuthenticationFilter.class
-                );
+                .addFilterBefore(authentication, OAuth2LoginAuthenticationFilter.class)
+                // First: refuse requests that didn't come through the frontend (when
+                // api.proxy-secret is set) and work out the visitor's IP address.
+                .addFilterBefore(new ClientIpFilter(proxySecret), CustomAuthenticationFilter.class);
+        if (rateLimitEnabled) {
+            // After authentication, so per-account limits know the account.
+            http.addFilterAfter(new RateLimitFilter(new RateLimiter()), CustomAuthenticationFilter.class);
+        }
         return http.build();
     }
 
