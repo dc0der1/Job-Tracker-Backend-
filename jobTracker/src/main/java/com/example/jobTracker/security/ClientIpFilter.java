@@ -1,5 +1,6 @@
 package com.example.jobTracker.security;
 
+import com.example.jobTracker.controllers.ReminderController;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -46,6 +47,15 @@ public class ClientIpFilter extends OncePerRequestFilter {
     public static String of(HttpServletRequest request) {
         Object ip = request.getAttribute(ATTRIBUTE);
         return ip != null ? ip.toString() : request.getRemoteAddr();
+    }
+
+    /**
+     * Cloud Scheduler calls the daily reminder run directly, not through the
+     * frontend; that endpoint checks its own secret instead.
+     */
+    @Override
+    protected boolean shouldNotFilter(@NonNull HttpServletRequest request) {
+        return ReminderController.RUN_PATH.equals(request.getRequestURI());
     }
 
     @Override

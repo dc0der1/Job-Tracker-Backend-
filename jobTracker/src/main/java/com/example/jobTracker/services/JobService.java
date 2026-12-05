@@ -130,6 +130,8 @@ public class JobService {
         job.setContactType(request.getContactType());
         job.setLocation(clean(request.getLocation()));
         job.setWorkMode(request.getWorkMode());
+        job.setFollowUpDate(request.getFollowUpDate());
+        job.setDeadline(request.getDeadline());
         job.setSource(clean(request.getSource()));
     }
 

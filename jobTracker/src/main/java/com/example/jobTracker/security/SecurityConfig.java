@@ -1,5 +1,6 @@
 package com.example.jobTracker.security;
 
+import com.example.jobTracker.controllers.ReminderController;
 import com.example.jobTracker.services.JwtService;
 import com.example.jobTracker.services.PlanLockService;
 import com.example.jobTracker.services.UserService;
@@ -59,6 +60,9 @@ public class SecurityConfig {
                         .requestMatchers("/api/user/register").permitAll()
                         .requestMatchers("/api/user/login").permitAll()
                         .requestMatchers("/api/user/google").permitAll()
+                        // Checked by their own secrets: Cloud Scheduler's, and the email link's token.
+                        .requestMatchers(ReminderController.RUN_PATH).permitAll()
+                        .requestMatchers("/api/reminders/unsubscribe").permitAll()
                         .anyRequest().authenticated())
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))

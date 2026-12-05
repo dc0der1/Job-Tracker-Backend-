@@ -46,7 +46,8 @@ public class AccountService {
                 lockedBoards,
                 lockedFolders,
                 lockedFiles,
-                plan == Plan.FREE && !user.isFreeChoiceUsed() && somethingLocked
+                plan == Plan.FREE && !user.isFreeChoiceUsed() && somethingLocked,
+                user.isReminderEmails()
         );
     }
 }

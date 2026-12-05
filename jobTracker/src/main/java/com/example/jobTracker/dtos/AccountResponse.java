@@ -15,6 +15,7 @@ import java.time.Instant;
  * @param maxStorage     bytes the plan allows
  * @param lockedBoards   boards locked because they're beyond the free plan
  * @param canChoose      the one-time choice of what to keep on the free plan is available
+ * @param reminderEmails follow-up and deadline reminder emails are on (they're sent on Premium only)
  */
 public record AccountResponse(
         String username,
@@ -33,5 +34,6 @@ public record AccountResponse(
         long lockedBoards,
         long lockedFolders,
         long lockedFiles,
-        boolean canChoose
+        boolean canChoose,
+        boolean reminderEmails
 ) {}

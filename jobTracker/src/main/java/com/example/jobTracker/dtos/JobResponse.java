@@ -29,6 +29,8 @@ public class JobResponse {
     private String location;
     private WorkMode workMode;
     private String source;
+    private LocalDate followUpDate;
+    private LocalDate deadline;
     private int sortOrder;
 
     public static JobResponse fromModel(JobEntity job) {
@@ -45,6 +47,8 @@ public class JobResponse {
                 job.getLocation(),
                 job.getWorkMode(),
                 job.getSource(),
+                job.getFollowUpDate(),
+                job.getDeadline(),
                 job.getSortOrder()
         );
     }

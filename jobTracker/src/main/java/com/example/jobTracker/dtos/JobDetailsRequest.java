@@ -50,4 +50,10 @@ public class JobDetailsRequest {
 
     @Size(max = 500, message = "Please make sure the source is at most 500 characters.")
     private String source;
+
+    /** ISO date to follow up on; null for none. */
+    private LocalDate followUpDate;
+
+    /** ISO date the application closes; null for none. */
+    private LocalDate deadline;
 }

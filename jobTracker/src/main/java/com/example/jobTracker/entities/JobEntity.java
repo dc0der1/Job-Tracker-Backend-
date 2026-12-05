@@ -56,6 +56,20 @@ public class JobEntity {
     @Column(length = 10)
     private WorkMode workMode;
 
+    /** When the user wants to follow up on the application (a reminder email is sent that day on Premium). */
+    private LocalDate followUpDate;
+
+    /** When the application closes (a reminder email is sent shortly before on Premium). */
+    private LocalDate deadline;
+
+    /**
+     * The follow-up date and deadline a reminder was last emailed for. A reminder
+     * goes out once per date: changing the date makes a new one due.
+     */
+    private LocalDate followUpRemindedFor;
+
+    private LocalDate deadlineRemindedFor;
+
     /** Where the job was found: usually a URL, but free text such as "Career fair" is allowed. */
     @Column(length = 500)
     private String source;

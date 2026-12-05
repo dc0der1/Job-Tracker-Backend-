@@ -60,6 +60,15 @@ public class UserEntity implements UserDetails {
     @Column(nullable = false)
     private boolean freeChoiceUsed;
 
+    /** Follow-up and deadline reminder emails (Premium) are wanted. On by default. */
+    @ColumnDefault("true")
+    @Column(nullable = false)
+    private boolean reminderEmails = true;
+
+    /** Secret in each reminder email's unsubscribe link; created with the first email. */
+    @Column(length = 64, unique = true)
+    private String reminderToken;
+
     /** The plan in effect right now. */
     public Plan currentPlan() {
         return premiumUntil != null && premiumUntil.isAfter(Instant.now()) ? Plan.PREMIUM : Plan.FREE;
