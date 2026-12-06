@@ -1,6 +1,8 @@
 package com.example.jobTracker.controllers;
 
+import com.example.jobTracker.dtos.ColumnColorRequest;
 import com.example.jobTracker.dtos.ColumnResponse;
+import com.example.jobTracker.dtos.ColumnStageRequest;
 import com.example.jobTracker.dtos.CreateColumnRequest;
 import com.example.jobTracker.dtos.MoveColumnRequest;
 import com.example.jobTracker.dtos.UpdateColumnRequest;
@@ -40,6 +42,26 @@ public class ColumnController {
             @AuthenticationPrincipal UserEntity user
     ) {
         return ResponseEntity.ok(ColumnResponse.fromModel(columnService.updateColumn(columnId, request, user)));
+    }
+
+    /** Sets the colour of the column's name chip. */
+    @PatchMapping("/{columnId}/color")
+    public ResponseEntity<?> setColor(
+            @PathVariable UUID columnId,
+            @RequestBody @Valid ColumnColorRequest request,
+            @AuthenticationPrincipal UserEntity user
+    ) {
+        return ResponseEntity.ok(ColumnResponse.fromModel(columnService.setColor(columnId, request.color(), user)));
+    }
+
+    /** Sets what the column means for Insights (Applied, Interview, Offer…). */
+    @PatchMapping("/{columnId}/stage")
+    public ResponseEntity<?> setStage(
+            @PathVariable UUID columnId,
+            @RequestBody @Valid ColumnStageRequest request,
+            @AuthenticationPrincipal UserEntity user
+    ) {
+        return ResponseEntity.ok(ColumnResponse.fromModel(columnService.setStage(columnId, request.stage(), user)));
     }
 
     /** Moves the column and returns all of the board's columns in their new order. */

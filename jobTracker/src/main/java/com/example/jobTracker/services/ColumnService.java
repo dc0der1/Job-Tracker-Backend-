@@ -4,8 +4,10 @@ import com.example.jobTracker.exceptions.LockedException;
 import com.example.jobTracker.dtos.CreateColumnRequest;
 import com.example.jobTracker.dtos.MoveColumnRequest;
 import com.example.jobTracker.dtos.UpdateColumnRequest;
+import com.example.jobTracker.entities.ColumnColor;
 import com.example.jobTracker.entities.ColumnEntity;
 import com.example.jobTracker.entities.KanbanEntity;
+import com.example.jobTracker.entities.Stage;
 import com.example.jobTracker.entities.UserEntity;
 import com.example.jobTracker.exceptions.ColumnNotFoundException;
 import com.example.jobTracker.exceptions.KanbanNotFoundException;
@@ -54,6 +56,8 @@ public class ColumnService {
         // original in the collection as well would cascade a second insert.
         ColumnEntity column = ColumnEntity.builder()
                 .columnName(request.getName().trim())
+                .stage(Stage.guess(request.getName()))
+                .color(ColumnColor.forPosition(nextPosition))
                 .position(nextPosition)
                 .kanban(kanban)
                 .build();
@@ -66,6 +70,29 @@ public class ColumnService {
 
         ColumnEntity column = findOwnedColumn(columnId, user);
         column.setColumnName(request.getName().trim());
+
+        return columnRepository.save(column);
+    }
+
+    /** Sets the colour of the column's name chip. */
+    @Transactional
+    public ColumnEntity setColor(UUID columnId, ColumnColor color, UserEntity user) {
+
+        ColumnEntity column = findOwnedColumn(columnId, user);
+        column.setColor(color);
+
+        return columnRepository.save(column);
+    }
+
+    /**
+     * Sets what the column means for Insights. Jobs in the column count with
+     * the new stage straight away; jobs that left it earlier keep what they had.
+     */
+    @Transactional
+    public ColumnEntity setStage(UUID columnId, Stage stage, UserEntity user) {
+
+        ColumnEntity column = findOwnedColumn(columnId, user);
+        column.setStage(stage);
 
         return columnRepository.save(column);
     }

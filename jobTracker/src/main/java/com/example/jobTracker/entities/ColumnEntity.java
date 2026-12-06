@@ -33,6 +33,23 @@ public class ColumnEntity {
     @Builder.Default
     private int position = 0;
 
+    /**
+     * What being in this column means for an application, for Insights. Null
+     * for columns from before stages existed: {@link #effectiveStage()} then
+     * guesses from the name.
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(length = 10)
+    private Stage stage;
+
+    /**
+     * The name chip's colour. Null for columns from before colours could be
+     * picked: {@link #effectiveColor()} then goes by position, as it used to.
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(length = 10)
+    private ColumnColor color;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "kanban_id", nullable = false)
     private KanbanEntity kanban;
@@ -46,4 +63,14 @@ public class ColumnEntity {
     @OneToMany(mappedBy = "column", cascade = CascadeType.REMOVE)
     @OrderBy("sortOrder ASC")
     private List<JobEntity> jobs = new ArrayList<>();
+
+    /** The chip colour picked for the column, or the one for its position if none was. */
+    public ColumnColor effectiveColor() {
+        return color != null ? color : ColumnColor.forPosition(position);
+    }
+
+    /** The column's stage, or a guess from its name if none has been set. */
+    public Stage effectiveStage() {
+        return stage != null ? stage : Stage.guess(columnName);
+    }
 }

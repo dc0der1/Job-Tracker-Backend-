@@ -70,6 +70,16 @@ public class JobEntity {
 
     private LocalDate deadlineRemindedFor;
 
+    /**
+     * The furthest stage (SAVED, APPLIED, INTERVIEW or OFFER) of the columns the
+     * job has been moved out of, so moving it on to a "Rejected" column doesn't
+     * hide that it got an interview. Null until it first moves. The column it is
+     * in now always counts too; see {@link #reachedStage()}.
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(length = 10)
+    private Stage furthestStage;
+
     /** Where the job was found: usually a URL, but free text such as "Career fair" is allowed. */
     @Column(length = 500)
     private String source;
@@ -81,4 +91,9 @@ public class JobEntity {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "column_id", nullable = false)
     private ColumnEntity column;
+
+    /** The furthest stage reached, counting the column the job is in now. */
+    public Stage reachedStage() {
+        return Stage.furthest(furthestStage, column == null ? null : column.effectiveStage().progress());
+    }
 }

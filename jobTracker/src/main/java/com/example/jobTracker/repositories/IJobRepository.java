@@ -23,6 +23,11 @@ public interface IJobRepository extends JpaRepository<JobEntity, UUID> {
             + "order by j.appliedDate asc, j.company asc")
     List<JobEntity> findAppliedBetween(@Param("userId") UUID userId, @Param("from") LocalDate from, @Param("to") LocalDate to);
 
+    /** All of the user's jobs on every board, with their column and board loaded. */
+    @Query("select j from jobs j join fetch j.column c join fetch c.kanban k "
+            + "where k.user.id = :userId")
+    List<JobEntity> findAllForUser(@Param("userId") UUID userId);
+
     /**
      * Jobs with a reminder due, for accounts on Premium that want reminder
      * emails: a follow-up date in [followUpFrom, today] or a deadline in

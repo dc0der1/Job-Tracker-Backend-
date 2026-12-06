@@ -1,7 +1,9 @@
 package com.example.jobTracker.dtos;
 
+import com.example.jobTracker.entities.ColumnColor;
 import com.example.jobTracker.entities.ColumnEntity;
 import com.example.jobTracker.entities.JobEntity;
+import com.example.jobTracker.entities.Stage;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -21,12 +23,16 @@ public class ColumnResponse {
     private String name;
     private int count;
     private int position;
+    /** What being in this column means for an application (see Insights). */
+    private Stage stage;
+    /** The background of the column's name chip. */
+    private ColumnColor color;
     /** The column's jobs, top to bottom. */
     private List<JobResponse> jobs;
 
     /** The column with its job count but not the jobs, for a locked board. */
     public static ColumnResponse withoutJobs(ColumnEntity column) {
-        return new ColumnResponse(column.getId(), column.getColumnName(), column.getCount(), column.getPosition(), List.of());
+        return new ColumnResponse(column.getId(), column.getColumnName(), column.getCount(), column.getPosition(), column.effectiveStage(), column.effectiveColor(), List.of());
     }
 
     public static ColumnResponse fromModel(ColumnEntity column) {
@@ -42,6 +48,8 @@ public class ColumnResponse {
                 column.getColumnName(),
                 column.getCount(),
                 column.getPosition(),
+                column.effectiveStage(),
+                column.effectiveColor(),
                 jobs
         );
     }

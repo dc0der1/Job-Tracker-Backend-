@@ -2,9 +2,11 @@ package com.example.jobTracker.services;
 
 import com.example.jobTracker.dtos.CreateKanbanRequest;
 import com.example.jobTracker.dtos.UpdateKanbanRequest;
+import com.example.jobTracker.entities.ColumnColor;
 import com.example.jobTracker.entities.ColumnEntity;
 import com.example.jobTracker.entities.KanbanEntity;
 import com.example.jobTracker.entities.Plan;
+import com.example.jobTracker.entities.Stage;
 import com.example.jobTracker.entities.UserEntity;
 import com.example.jobTracker.exceptions.LimitReachedException;
 import com.example.jobTracker.exceptions.LockedException;
@@ -58,6 +60,8 @@ public class KanbanService {
         for (int i = 0; i < DEFAULT_COLUMNS.size(); i++) {
             kanban.addColumn(ColumnEntity.builder()
                     .columnName(DEFAULT_COLUMNS.get(i))
+                    .stage(Stage.guess(DEFAULT_COLUMNS.get(i)))
+                    .color(ColumnColor.forPosition(i))
                     .position(i)
                     .build());
         }

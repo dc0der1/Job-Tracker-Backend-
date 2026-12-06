@@ -6,6 +6,7 @@ import com.example.jobTracker.dtos.JobDetailsRequest;
 import com.example.jobTracker.dtos.MoveJobRequest;
 import com.example.jobTracker.entities.ColumnEntity;
 import com.example.jobTracker.entities.JobEntity;
+import com.example.jobTracker.entities.Stage;
 import com.example.jobTracker.entities.UserEntity;
 import com.example.jobTracker.exceptions.ColumnNotFoundException;
 import com.example.jobTracker.exceptions.JobNotFoundException;
@@ -86,6 +87,12 @@ public class JobService {
         // Jobs only move between columns of the same board.
         if (!target.getKanban().getId().equals(source.getKanban().getId())) {
             throw new ColumnNotFoundException(ColumnService.COLUMN_NOT_FOUND);
+        }
+
+        // Remember how far the job got in the column it leaves, e.g. an
+        // interview, even if it now moves on to a "Rejected" column.
+        if (target != source) {
+            job.setFurthestStage(Stage.furthest(job.getFurthestStage(), source.effectiveStage().progress()));
         }
 
         source.getJobs().removeIf(j -> j.getId().equals(job.getId()));
