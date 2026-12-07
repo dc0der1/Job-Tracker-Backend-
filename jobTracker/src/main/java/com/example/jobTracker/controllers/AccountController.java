@@ -1,9 +1,12 @@
 package com.example.jobTracker.controllers;
 
+import com.example.jobTracker.dtos.DeleteAccountRequest;
 import com.example.jobTracker.dtos.FreePlanChoiceRequest;
 import com.example.jobTracker.dtos.ReminderSettingsRequest;
 import com.example.jobTracker.entities.UserEntity;
+import com.example.jobTracker.services.AccountDeletionService;
 import com.example.jobTracker.services.AccountService;
+import com.example.jobTracker.services.EmailConfirmationService;
 import com.example.jobTracker.services.PlanLockService;
 import com.example.jobTracker.services.ReminderService;
 import jakarta.validation.Valid;
@@ -25,6 +28,8 @@ public class AccountController {
     private final AccountService accountService;
     private final PlanLockService planLockService;
     private final ReminderService reminderService;
+    private final EmailConfirmationService emailConfirmationService;
+    private final AccountDeletionService accountDeletionService;
 
     /** The signed-in account's plan, its limits and current usage. */
     @GetMapping
@@ -57,5 +62,22 @@ public class AccountController {
     public ResponseEntity<?> keepOldest(@AuthenticationPrincipal UserEntity user) {
         planLockService.keepOldest(user);
         return ResponseEntity.ok(accountService.getAccount(user));
+    }
+
+    /** Sends a new "confirm your email" link (at most 3 an hour, see RateLimitFilter). */
+    @PostMapping("/email/confirmation")
+    public ResponseEntity<Void> resendConfirmation(@AuthenticationPrincipal UserEntity user) {
+        emailConfirmationService.sendLink(user);
+        return ResponseEntity.noContent().build();
+    }
+
+    /** Deletes the account and everything in it. The body repeats the account's email to confirm. */
+    @PostMapping("/delete")
+    public ResponseEntity<Void> deleteAccount(
+            @Valid @RequestBody DeleteAccountRequest request,
+            @AuthenticationPrincipal UserEntity user
+    ) {
+        accountDeletionService.delete(user, request.email());
+        return ResponseEntity.noContent().build();
     }
 }

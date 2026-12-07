@@ -16,15 +16,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.Base64;
-import java.util.HexFormat;
 import java.util.Locale;
 import java.util.Optional;
 
@@ -58,7 +52,6 @@ public class PasswordResetService {
     private final String appUrl;
     private final String supportEmail;
     private final RateLimiter perAddress = new RateLimiter();
-    private final SecureRandom random = new SecureRandom();
 
     public PasswordResetService(
             IUserRepository userRepository,
@@ -92,8 +85,8 @@ public class PasswordResetService {
         if (user.getPassword() == null) {
             message = AccountEmail.signsInWithGoogle(user.getEmail(), user.getUsername(), appUrl, supportEmail);
         } else {
-            String token = newToken();
-            user.setPasswordResetTokenHash(sha256(token));
+            String token = SecureTokens.newToken();
+            user.setPasswordResetTokenHash(SecureTokens.sha256(token));
             user.setPasswordResetExpiresAt(Instant.now().plus(LINK_VALID));
             userRepository.save(user);
             message = AccountEmail.resetLink(user.getEmail(), user.getUsername(),
@@ -105,13 +98,15 @@ public class PasswordResetService {
     /** Sets the new password, ends every other login, and logs this browser in. */
     @Transactional
     public LoginResponse resetPassword(String token, String newPassword) {
-        UserEntity user = userRepository.findByPasswordResetTokenHash(sha256(token.trim()))
+        UserEntity user = userRepository.findByPasswordResetTokenHash(SecureTokens.sha256(token.trim()))
                 .filter(u -> u.getPasswordResetExpiresAt() != null && u.getPasswordResetExpiresAt().isAfter(Instant.now()))
                 .orElseThrow(() -> new InvalidResetLinkException(INVALID_LINK));
 
         user.setPassword(passwordEncoder.encode(newPassword));
         user.setPasswordResetTokenHash(null);
         user.setPasswordResetExpiresAt(null);
+        // The link came by email, so the address is the user's.
+        EmailConfirmationService.markConfirmed(user);
         // Login tokens carry their time in whole seconds; the one issued below counts, earlier ones don't.
         user.setSessionsValidAfter(Instant.now().truncatedTo(ChronoUnit.SECONDS));
         userRepository.save(user);
@@ -137,20 +132,6 @@ public class PasswordResetService {
         } catch (EmailException e) {
             // The answer stays the same, so the form doesn't reveal which accounts exist.
             log.error("Couldn't send \"{}\" to user {}: {}", message.subject(), user.getId(), e.getMessage());
-        }
-    }
-
-    private String newToken() {
-        byte[] bytes = new byte[32];
-        random.nextBytes(bytes);
-        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
-    }
-
-    static String sha256(String token) {
-        try {
-            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8)));
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException(e);
         }
     }
 }

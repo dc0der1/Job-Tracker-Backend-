@@ -23,4 +23,10 @@ public interface StripeApi {
     CheckoutSessionInfo getCheckoutSession(String sessionId);
 
     StripeSubscription getSubscription(String subscriptionId);
+
+    /**
+     * Deletes the customer, for a deleted Trackr account. Stripe cancels its
+     * subscriptions right away; invoices and payments stay in Stripe's records.
+     */
+    void deleteCustomer(String customerId);
 }

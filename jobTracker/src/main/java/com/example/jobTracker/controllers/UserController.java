@@ -1,5 +1,6 @@
 package com.example.jobTracker.controllers;
 
+import com.example.jobTracker.dtos.ConfirmEmailRequest;
 import com.example.jobTracker.dtos.CreateUserRequest;
 import com.example.jobTracker.dtos.ForgotPasswordRequest;
 import com.example.jobTracker.dtos.ResetPasswordRequest;
@@ -9,6 +10,7 @@ import com.example.jobTracker.dtos.UserResponse;
 import com.example.jobTracker.entities.UserEntity;
 import com.example.jobTracker.security.ClientIpFilter;
 import com.example.jobTracker.security.TurnstileVerifier;
+import com.example.jobTracker.services.EmailConfirmationService;
 import com.example.jobTracker.services.GoogleAuthService;
 import com.example.jobTracker.services.PasswordResetService;
 import com.example.jobTracker.services.UserService;
@@ -32,15 +34,18 @@ public class UserController {
     private final GoogleAuthService googleAuthService;
     private final TurnstileVerifier turnstile;
     private final PasswordResetService passwordResetService;
+    private final EmailConfirmationService emailConfirmationService;
 
     public static final String FORGOT_PATH = "/api/user/password/forgot";
     public static final String RESET_PATH = "/api/user/password/reset";
+    public static final String CONFIRM_EMAIL_PATH = "/api/user/email/confirm";
 
     /** Needs a Turnstile token from the sign-up form's human check (when Turnstile is configured). */
     @PostMapping("/register")
     public ResponseEntity<?> registerUser(@RequestBody @Valid CreateUserRequest request, HttpServletRequest http) {
         turnstile.verify(request.getTurnstileToken(), ClientIpFilter.of(http));
         UserEntity user = userService.createUser(request);
+        emailConfirmationService.sendLink(user);
         return ResponseEntity.created(URI.create("/api/user/register"))
                 .body(UserResponse.fromModel(user));
     }
@@ -74,5 +79,12 @@ public class UserController {
     @PostMapping("/password/reset")
     public ResponseEntity<?> resetPassword(@RequestBody @Valid ResetPasswordRequest request) {
         return ResponseEntity.ok().body(passwordResetService.resetPassword(request.token(), request.password()));
+    }
+
+    /** From the "confirm your email" link. Needs no login: the token is the proof. */
+    @PostMapping("/email/confirm")
+    public ResponseEntity<Void> confirmEmail(@RequestBody @Valid ConfirmEmailRequest request) {
+        emailConfirmationService.confirm(request.token());
+        return ResponseEntity.noContent().build();
     }
 }

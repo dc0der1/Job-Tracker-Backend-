@@ -50,6 +50,14 @@ public interface IDocumentRepository extends JpaRepository<DocumentEntity, UUID>
     @Query("select d.id, d.storageKey from DocumentEntity d where d.id in :ids and d.folder.user.id = :userId")
     List<Object[]> findOwnedKeys(@Param("ids") Collection<UUID> ids, @Param("userId") UUID userId);
 
+    /** Where all of the user's files are in file storage (for deleting the account). */
+    @Query("select d.storageKey from DocumentEntity d where d.folder.user.id = :userId")
+    List<String> findStorageKeysForUser(@Param("userId") UUID userId);
+
+    @Modifying(flushAutomatically = true)
+    @Query("delete from DocumentEntity d where d.folder.id in (select f.id from FolderEntity f where f.user.id = :userId)")
+    void deleteAllForUser(@Param("userId") UUID userId);
+
     /** Where the files in these folders are in file storage. */
     @Query("select d.storageKey from DocumentEntity d where d.folder.id in :folderIds")
     List<String> findStorageKeysInFolders(@Param("folderIds") Collection<UUID> folderIds);

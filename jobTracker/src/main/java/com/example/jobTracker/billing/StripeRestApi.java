@@ -98,6 +98,19 @@ public class StripeRestApi implements StripeApi {
         return parseSubscription(get("/v1/subscriptions/" + subscriptionId));
     }
 
+    @Override
+    public void deleteCustomer(String customerId) {
+        String path = "/v1/customers/" + customerId;
+        try {
+            client.delete().uri(path)
+                    .headers(h -> h.setBearerAuth(secretKey))
+                    .retrieve()
+                    .toBodilessEntity();
+        } catch (RestClientException e) {
+            throw failed(path, e);
+        }
+    }
+
     /**
      * Reads a subscription object. Since Stripe's 2025-03-31 API version the
      * billing period is on the subscription's item, not the subscription; both

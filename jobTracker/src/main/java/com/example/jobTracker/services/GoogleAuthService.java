@@ -58,6 +58,8 @@ public class GoogleAuthService {
         if (byEmail.isPresent()) {
             UserEntity user = byEmail.get();
             user.setGoogleSubject(subject);
+            // Google has verified the address, so it's the user's.
+            EmailConfirmationService.markConfirmed(user);
             return response(userRepository.save(user), false);
         }
 

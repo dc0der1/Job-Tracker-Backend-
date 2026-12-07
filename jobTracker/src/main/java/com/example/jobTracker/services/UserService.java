@@ -43,6 +43,8 @@ public class UserService{
                         new ArrayList<>()
                 );
 
+        // Confirmed by the link that's emailed after sign-up.
+        user.setEmailConfirmed(false);
         userRepository.save(user);
 
         return user;

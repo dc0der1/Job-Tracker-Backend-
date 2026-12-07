@@ -116,6 +116,21 @@ class ReminderTest {
     }
 
     @Test
+    void noEmail_untilTheAccountHasConfirmedItsEmail() throws Exception {
+        job("Spotify", TODAY, null);
+        UserEntity fresh = userRepository.findById(user.getId()).orElseThrow();
+        fresh.setEmailConfirmed(false);
+        userRepository.save(fresh);
+
+        assertThat(reminderService.sendDueReminders(TODAY)).isEqualTo(new ReminderService.RunResult(0, 0));
+        assertThat(sentEmails()).isEmpty();
+
+        fresh.setEmailConfirmed(true);
+        userRepository.save(fresh);
+        assertThat(reminderService.sendDueReminders(TODAY)).isEqualTo(new ReminderService.RunResult(1, 0));
+    }
+
+    @Test
     void jobs_keepTheirFollowUpDateAndDeadline() throws Exception {
         String id = job("Spotify", TODAY, TODAY.plusDays(5));
         perform(get("/api/kanban")).andExpect(status().isOk());

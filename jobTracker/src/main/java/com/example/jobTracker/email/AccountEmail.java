@@ -31,6 +31,28 @@ public final class AccountEmail {
                 new String[]{intro, how}, "Go to the login page", appUrl + "/login");
     }
 
+    /** Sent after signing up with a password: proves the address belongs to the user. */
+    public static Email confirmEmail(String to, String username, String confirmUrl, String appUrl, String supportEmail) {
+        String subject = "Confirm your email for Trackr";
+        String intro = "Welcome to Trackr! Please confirm that this is your email address, so we can send you "
+                + "reminders and help you get back in if you forget your password.";
+        String ignore = "If you didn’t sign up for Trackr, you can ignore this email.";
+        return build(to, subject, username, appUrl, supportEmail,
+                new String[]{intro, ignore}, "Confirm my email", confirmUrl);
+    }
+
+    /** Sent after the account was deleted, so the owner notices if it wasn't them. */
+    public static Email accountDeleted(String to, String username, String appUrl, String supportEmail) {
+        String subject = "Your Trackr account was deleted";
+        String intro = "Your Trackr account has been deleted, with all of its boards, jobs, folders and files. "
+                + "If you had Premium, the subscription was cancelled and you won’t be charged again.";
+        String notYou = "If you didn’t do this"
+                + (blank(supportEmail) ? ", please contact us." : ", write to us right away at " + supportEmail + ".")
+                + " You’re always welcome back.";
+        return build(to, subject, username, appUrl, supportEmail,
+                new String[]{intro, notYou}, "Go to Trackr", appUrl);
+    }
+
     /** Sent after the password was changed, so the owner notices if it wasn't them. */
     public static Email passwordChanged(String to, String username, String appUrl, String supportEmail) {
         String subject = "Your Trackr password was changed";

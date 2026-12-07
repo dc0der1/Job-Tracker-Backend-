@@ -57,7 +57,8 @@ public class AccountService {
                 subscribed && user.getBillingInterval() != null ? user.getBillingInterval().name() : null,
                 subscribed ? user.getPremiumUntil().minus(BillingService.GRACE) : null,
                 subscribed && user.isSubscriptionCancelling(),
-                user.getStripeCustomerId() != null
+                user.getStripeCustomerId() != null,
+                user.isEmailConfirmed()
         );
     }
 }

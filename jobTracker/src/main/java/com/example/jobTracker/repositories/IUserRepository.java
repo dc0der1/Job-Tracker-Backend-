@@ -25,6 +25,8 @@ public interface IUserRepository extends JpaRepository<UserEntity, UUID> {
 
     Optional<UserEntity> findByPasswordResetTokenHash(String passwordResetTokenHash);
 
+    Optional<UserEntity> findByEmailConfirmTokenHash(String emailConfirmTokenHash);
+
     @Transactional
     @Modifying(clearAutomatically = true)
     @Query("update users u set u.reminderEmails = :on where u.id = :id")

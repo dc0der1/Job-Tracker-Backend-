@@ -107,6 +107,19 @@ public class UserEntity implements UserDetails {
      */
     private Instant sessionsValidAfter;
 
+    /**
+     * The owner has shown the email is theirs: clicked the confirmation link,
+     * signed in with Google, or reset the password by email. Accounts from
+     * before confirmation existed count as confirmed. Reminder emails wait for it.
+     */
+    @ColumnDefault("true")
+    @Column(nullable = false)
+    private boolean emailConfirmed = true;
+
+    /** SHA-256 (hex) of the token in the latest "confirm your email" link; cleared when it's used. */
+    @Column(length = 64, unique = true)
+    private String emailConfirmTokenHash;
+
     /** Whether a login token issued at that moment still counts (see sessionsValidAfter). */
     public boolean acceptsTokenIssuedAt(Instant issuedAt) {
         return sessionsValidAfter == null || (issuedAt != null && !issuedAt.isBefore(sessionsValidAfter));

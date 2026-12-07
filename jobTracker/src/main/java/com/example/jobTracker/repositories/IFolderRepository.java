@@ -43,6 +43,10 @@ public interface IFolderRepository extends JpaRepository<FolderEntity, UUID> {
     List<UUID> findOwnedIds(@Param("ids") Collection<UUID> ids, @Param("userId") UUID userId);
 
     @Modifying(flushAutomatically = true)
+    @Query("delete from FolderEntity f where f.user.id = :userId")
+    void deleteAllForUser(@Param("userId") UUID userId);
+
+    @Modifying(flushAutomatically = true)
     @Query("delete from FolderEntity f where f.id in :ids")
     void deleteFoldersByIds(@Param("ids") Collection<UUID> ids);
 

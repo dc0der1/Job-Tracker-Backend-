@@ -60,8 +60,9 @@ public class ResendEmailSender implements EmailSender {
         body.put("subject", email.subject());
         body.put("html", email.html());
         body.put("text", email.text());
-        // Replies go to the support inbox, not to the sending-only address.
-        if (replyTo != null && !replyTo.isBlank()) body.put("reply_to", replyTo);
+        // Replies go to the support inbox (or the email's own reply-to), not to the sending-only address.
+        String replyAddress = email.replyTo() != null ? email.replyTo() : replyTo;
+        if (replyAddress != null && !replyAddress.isBlank()) body.put("reply_to", replyAddress);
         if (email.oneClickUnsubscribeUrl() != null) {
             // Lets mail apps (Gmail, Outlook…) show their own "Unsubscribe" button.
             body.put("headers", Map.of(

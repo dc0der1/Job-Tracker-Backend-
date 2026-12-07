@@ -30,12 +30,12 @@ public interface IJobRepository extends JpaRepository<JobEntity, UUID> {
 
     /**
      * Jobs with a reminder due, for accounts on Premium that want reminder
-     * emails: a follow-up date in [followUpFrom, today] or a deadline in
+     * emails, with a confirmed email: a follow-up date in [followUpFrom, today] or a deadline in
      * [today, deadlineTo], not yet reminded about for that date. Grouped by
      * user, with the board and user loaded.
      */
     @Query("select j from jobs j join fetch j.column c join fetch c.kanban k join fetch k.user u "
-            + "where u.premiumUntil > :now and u.reminderEmails = true and k.locked = false and ("
+            + "where u.premiumUntil > :now and u.reminderEmails = true and u.emailConfirmed = true and k.locked = false and ("
             + "(j.followUpDate between :followUpFrom and :today "
             + "and (j.followUpRemindedFor is null or j.followUpRemindedFor <> j.followUpDate)) "
             + "or (j.deadline between :today and :deadlineTo "

@@ -45,5 +45,7 @@ public record AccountResponse(
         /** The subscription is cancelled and ends at premiumUntil. */
         boolean subscriptionCancelling,
         /** The account has a Stripe customer, so the billing portal can be opened. */
-        boolean canManageBilling
+        boolean canManageBilling,
+        /** The email has been confirmed (false: a sign-up that hasn't clicked the link yet). */
+        boolean emailConfirmed
 ) {}

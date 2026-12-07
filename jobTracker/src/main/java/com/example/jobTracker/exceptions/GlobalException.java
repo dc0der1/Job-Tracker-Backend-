@@ -69,6 +69,21 @@ public class GlobalException {
         return ResponseEntity.badRequest().body(errorMessage("reset", e.getMessage()));
     }
 
+    @ExceptionHandler(ContactUnavailableException.class)
+    public ResponseEntity<?> handleContactUnavailable(ContactUnavailableException e) {
+        return ResponseEntity.status(502).body(errorMessage("contact", e.getMessage()));
+    }
+
+    @ExceptionHandler(DeleteConfirmationException.class)
+    public ResponseEntity<?> handleDeleteConfirmation(DeleteConfirmationException e) {
+        return ResponseEntity.badRequest().body(errorMessage("confirm", e.getMessage()));
+    }
+
+    @ExceptionHandler(InvalidConfirmLinkException.class)
+    public ResponseEntity<?> handleInvalidConfirmLink(InvalidConfirmLinkException e) {
+        return ResponseEntity.badRequest().body(errorMessage("confirm", e.getMessage()));
+    }
+
     @ExceptionHandler(CaptchaException.class)
     public ResponseEntity<?> handleCaptcha(CaptchaException e) {
         return ResponseEntity.badRequest().body(errorMessage("captcha", e.getMessage()));

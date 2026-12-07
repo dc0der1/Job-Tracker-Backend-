@@ -27,6 +27,11 @@ public class StripeException extends RuntimeException {
      * Whether Stripe doesn't know the object passed as {@code param}, e.g. a
      * customer saved under another key (test mode, before going live).
      */
+    /** Stripe doesn't have the object asked for (whatever the parameter). */
+    public boolean isResourceMissing() {
+        return "resource_missing".equals(code);
+    }
+
     public boolean isMissing(String param) {
         return "resource_missing".equals(code) && param.equals(this.param);
     }
