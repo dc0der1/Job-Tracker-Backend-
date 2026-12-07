@@ -12,6 +12,7 @@ import org.springframework.stereotype.Component;
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.security.Key;
+import java.time.Instant;
 import java.util.Date;
 import java.util.UUID;
 
@@ -40,11 +41,19 @@ public class JwtService {
     }
 
     public UUID validateToken(String token) {
+        return read(token).userId();
+    }
+
+    /** Who a valid token belongs to and when it was issued (to whole seconds, as JWTs store it). */
+    public record TokenInfo(UUID userId, Instant issuedAt) {}
+
+    public TokenInfo read(String token) {
         Claims claims = Jwts.parser()
                 .verifyWith(signingKey)
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();
-        return UUID.fromString(claims.getSubject());
+        Date issuedAt = claims.getIssuedAt();
+        return new TokenInfo(UUID.fromString(claims.getSubject()), issuedAt == null ? null : issuedAt.toInstant());
     }
 }

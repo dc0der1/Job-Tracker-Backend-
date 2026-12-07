@@ -90,6 +90,28 @@ public class UserEntity implements UserDetails {
     @Column(nullable = false)
     private boolean subscriptionCancelling;
 
+    /**
+     * SHA-256 (hex) of the token in the latest "reset your password" link. Only
+     * the hash is stored, so the database alone can't be used to reset anyone's
+     * password. Cleared when the link is used.
+     */
+    @Column(length = 64, unique = true)
+    private String passwordResetTokenHash;
+
+    /** When that link stops working. */
+    private Instant passwordResetExpiresAt;
+
+    /**
+     * Login tokens issued before this moment are refused: set when the password
+     * changes, which logs the account out everywhere else. Null: all are fine.
+     */
+    private Instant sessionsValidAfter;
+
+    /** Whether a login token issued at that moment still counts (see sessionsValidAfter). */
+    public boolean acceptsTokenIssuedAt(Instant issuedAt) {
+        return sessionsValidAfter == null || (issuedAt != null && !issuedAt.isBefore(sessionsValidAfter));
+    }
+
     /** The plan in effect right now. */
     public Plan currentPlan() {
         return premiumUntil != null && premiumUntil.isAfter(Instant.now()) ? Plan.PREMIUM : Plan.FREE;

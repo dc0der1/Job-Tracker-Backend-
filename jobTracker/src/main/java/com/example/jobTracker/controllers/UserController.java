@@ -1,6 +1,8 @@
 package com.example.jobTracker.controllers;
 
 import com.example.jobTracker.dtos.CreateUserRequest;
+import com.example.jobTracker.dtos.ForgotPasswordRequest;
+import com.example.jobTracker.dtos.ResetPasswordRequest;
 import com.example.jobTracker.dtos.GoogleLoginRequest;
 import com.example.jobTracker.dtos.LoginRequest;
 import com.example.jobTracker.dtos.UserResponse;
@@ -8,6 +10,7 @@ import com.example.jobTracker.entities.UserEntity;
 import com.example.jobTracker.security.ClientIpFilter;
 import com.example.jobTracker.security.TurnstileVerifier;
 import com.example.jobTracker.services.GoogleAuthService;
+import com.example.jobTracker.services.PasswordResetService;
 import com.example.jobTracker.services.UserService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -28,6 +31,10 @@ public class UserController {
     private final UserService userService;
     private final GoogleAuthService googleAuthService;
     private final TurnstileVerifier turnstile;
+    private final PasswordResetService passwordResetService;
+
+    public static final String FORGOT_PATH = "/api/user/password/forgot";
+    public static final String RESET_PATH = "/api/user/password/reset";
 
     /** Needs a Turnstile token from the sign-up form's human check (when Turnstile is configured). */
     @PostMapping("/register")
@@ -50,5 +57,22 @@ public class UserController {
     @PostMapping("/google")
     public ResponseEntity<?> loginWithGoogle(@RequestBody @Valid GoogleLoginRequest request) {
         return ResponseEntity.ok().body(googleAuthService.signIn(request));
+    }
+
+    /**
+     * Emails a link to reset the password. Always 204, whether or not the email
+     * has an account, so this can't be used to find out who uses Trackr.
+     */
+    @PostMapping("/password/forgot")
+    public ResponseEntity<Void> forgotPassword(@RequestBody @Valid ForgotPasswordRequest request, HttpServletRequest http) {
+        turnstile.verify(request.turnstileToken(), ClientIpFilter.of(http));
+        passwordResetService.requestReset(request.email());
+        return ResponseEntity.noContent().build();
+    }
+
+    /** Sets a new password with the link's token, and answers with a login token like /login does. */
+    @PostMapping("/password/reset")
+    public ResponseEntity<?> resetPassword(@RequestBody @Valid ResetPasswordRequest request) {
+        return ResponseEntity.ok().body(passwordResetService.resetPassword(request.token(), request.password()));
     }
 }

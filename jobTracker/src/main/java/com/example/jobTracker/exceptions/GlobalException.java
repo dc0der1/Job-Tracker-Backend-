@@ -64,6 +64,11 @@ public class GlobalException {
         return ResponseEntity.badRequest().body(errorMessage("Bad request", "Invalid request body"));
     }
 
+    @ExceptionHandler(InvalidResetLinkException.class)
+    public ResponseEntity<?> handleInvalidResetLink(InvalidResetLinkException e) {
+        return ResponseEntity.badRequest().body(errorMessage("reset", e.getMessage()));
+    }
+
     @ExceptionHandler(CaptchaException.class)
     public ResponseEntity<?> handleCaptcha(CaptchaException e) {
         return ResponseEntity.badRequest().body(errorMessage("captcha", e.getMessage()));

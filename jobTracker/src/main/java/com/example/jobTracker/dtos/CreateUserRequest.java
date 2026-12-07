@@ -16,6 +16,11 @@ import lombok.Setter;
 @AllArgsConstructor
 public class CreateUserRequest {
 
+    /** The password rules, shared with ResetPasswordRequest (and mirrored in the frontend's validation.ts). */
+    public static final String PASSWORD_PATTERN = "^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{8,}$";
+    public static final String PASSWORD_MESSAGE =
+            "Your password has to have all these criteria. At least one upper & lowercase, number, special symbol and 8 characters long.";
+
     @NotBlank(message = "Username cannot be blank")
     @Size(min = 4, max = 20, message = "Please make sure your name is between 4-20 characters.")
     private String username;
@@ -25,10 +30,7 @@ public class CreateUserRequest {
     private String email;
 
     @NotBlank(message = "Password cannot be empty")
-    @Pattern(
-            regexp = "^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{8,}$",
-            message = "Your password has to have all these criteria. At least one upper & lowercase, number, special symbol and 8 characters long."
-    )
+    @Pattern(regexp = PASSWORD_PATTERN, message = PASSWORD_MESSAGE)
     private String password;
 
     /** From the sign-up form's Cloudflare Turnstile widget; checked by TurnstileVerifier. */

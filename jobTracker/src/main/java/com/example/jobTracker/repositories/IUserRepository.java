@@ -23,6 +23,8 @@ public interface IUserRepository extends JpaRepository<UserEntity, UUID> {
 
     Optional<UserEntity> findByStripeCustomerId(String stripeCustomerId);
 
+    Optional<UserEntity> findByPasswordResetTokenHash(String passwordResetTokenHash);
+
     @Transactional
     @Modifying(clearAutomatically = true)
     @Query("update users u set u.reminderEmails = :on where u.id = :id")

@@ -23,9 +23,9 @@ public final class ReminderEmail {
     private static final DateTimeFormatter PILL_DAY = DateTimeFormatter.ofPattern("EEE d MMM", Locale.ENGLISH);
 
     // The website's light theme (globals.css).
-    private static final String INK = "#16181d", MUTED = "#5e6370", SURFACE = "#ffffff", BG = "#f6f4ef",
+    static final String INK = "#16181d", MUTED = "#5e6370", SURFACE = "#ffffff", BG = "#f6f4ef",
             BORDER = "#e4e1d8", ACCENT = "#2f4bd6";
-    private static final String FONT = "'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
+    static final String FONT = "'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
 
     /** Same palette and hashing as badgeColor() in the frontend, so a company keeps its colour. */
     private static final String[] BADGE_COLORS = {"#1db954", "#e4572e", "#0a54c2", "#1f2a44", "#c48a00", "#0a7cff", "#7c4dff", "#00897b", "#d81b60"};
@@ -44,7 +44,7 @@ public final class ReminderEmail {
         }
     }
 
-    private static final String STYLE = """
+    static final String STYLE = """
             body{margin:0;padding:0;width:100%!important;-webkit-text-size-adjust:100%}
             a{text-decoration:none}
             @media (prefers-color-scheme: dark){
@@ -312,7 +312,7 @@ public final class ReminderEmail {
         return BADGE_COLORS[(int) (Math.abs((long) hash) % BADGE_COLORS.length)];
     }
 
-    private static String esc(String s) {
+    static String esc(String s) {
         return HtmlUtils.htmlEscape(s == null ? "" : s, "UTF-8");
     }
 }

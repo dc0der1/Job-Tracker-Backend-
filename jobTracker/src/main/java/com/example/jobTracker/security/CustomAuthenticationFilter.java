@@ -46,21 +46,28 @@ public class CustomAuthenticationFilter extends OncePerRequestFilter {
 
         String token = authHeader.substring("Bearer ".length());
 
-        UUID userId;
+        JwtService.TokenInfo tokenInfo;
 
         try {
-            userId = jwtService.validateToken(token);
+            tokenInfo = jwtService.read(token);
         } catch (JwtException | IllegalArgumentException e) {
             response.setStatus(401);
             logger.error(e.getMessage());
             return;
         }
+        UUID userId = tokenInfo.userId();
 
         // A valid token for an account that no longer exists is just as unusable.
         UserEntity user;
         try {
             user = userService.findUserById(userId);
         } catch (UserNotFoundException e) {
+            response.setStatus(401);
+            return;
+        }
+
+        // Issued before the password last changed: that login has been ended.
+        if (!user.acceptsTokenIssuedAt(tokenInfo.issuedAt())) {
             response.setStatus(401);
             return;
         }

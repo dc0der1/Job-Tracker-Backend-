@@ -39,6 +39,10 @@ public class RateLimitFilter extends OncePerRequestFilter {
             new Rule("register", post("/api/user/register"), Scope.IP, 5, Duration.ofHours(1)),
             new Rule("login", post("/api/user/login"), Scope.IP, 20, Duration.ofMinutes(15)),
             new Rule("google", post("/api/user/google"), Scope.IP, 20, Duration.ofMinutes(15)),
+            // Forgot password: a few emails per visitor (and per address, in PasswordResetService),
+            // and few enough tries at a reset token that guessing one is hopeless anyway.
+            new Rule("forgot", post("/api/user/password/forgot"), Scope.IP, 5, Duration.ofHours(1)),
+            new Rule("reset", post("/api/user/password/reset"), Scope.IP, 10, Duration.ofMinutes(15)),
             // Uploads and new boards/folders/columns/jobs: the requests that add data.
             new Rule("upload", post("/api/document/upload-url"), Scope.USER, 30, Duration.ofHours(1)),
             new Rule("create", r -> "POST".equals(r.getMethod()) && r.getRequestURI().endsWith("/create"),

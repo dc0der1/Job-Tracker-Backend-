@@ -2,6 +2,7 @@ package com.example.jobTracker.security;
 
 import com.example.jobTracker.controllers.BillingController;
 import com.example.jobTracker.controllers.ReminderController;
+import com.example.jobTracker.controllers.UserController;
 import com.example.jobTracker.services.JwtService;
 import com.example.jobTracker.services.PlanLockService;
 import com.example.jobTracker.services.UserService;
@@ -61,6 +62,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/user/register").permitAll()
                         .requestMatchers("/api/user/login").permitAll()
                         .requestMatchers("/api/user/google").permitAll()
+                        // Forgot password: the email form, and the new password with the link's token.
+                        .requestMatchers(UserController.FORGOT_PATH, UserController.RESET_PATH).permitAll()
                         // Checked by their own secrets: Cloud Scheduler's, and the email link's token.
                         .requestMatchers(ReminderController.RUN_PATH).permitAll()
                         .requestMatchers("/api/reminders/unsubscribe").permitAll()
