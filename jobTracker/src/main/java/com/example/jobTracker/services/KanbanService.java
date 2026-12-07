@@ -10,7 +10,10 @@ import com.example.jobTracker.entities.Stage;
 import com.example.jobTracker.entities.UserEntity;
 import com.example.jobTracker.exceptions.LimitReachedException;
 import com.example.jobTracker.exceptions.LockedException;
+import com.example.jobTracker.exceptions.JobNotFoundException;
 import com.example.jobTracker.exceptions.KanbanNotFoundException;
+import com.example.jobTracker.entities.JobEntity;
+import com.example.jobTracker.repositories.IJobRepository;
 import com.example.jobTracker.repositories.IKanbanRepository;
 import com.example.jobTracker.repositories.IUserRepository;
 import lombok.RequiredArgsConstructor;
@@ -39,6 +42,7 @@ public class KanbanService {
 
     private final IKanbanRepository kanbanRepository;
     private final IUserRepository userRepository;
+    private final IJobRepository jobRepository;
 
     @Transactional
     public KanbanEntity createKanban(CreateKanbanRequest request, UserEntity user) {
@@ -105,6 +109,46 @@ public class KanbanService {
         List<KanbanEntity> kanbans = kanbanRepository.findAllByIdInAndUserId(ids, user.getId());
         if (kanbans.size() != ids.size()) throw new KanbanNotFoundException(SOME_BOARDS_NOT_FOUND);
         kanbanRepository.deleteAll(kanbans);
+    }
+
+    public static final String SOME_JOBS_NOT_FOUND = "Some of the jobs weren’t found on this board. Nothing was deleted.";
+
+    /**
+     * Deletes the chosen jobs from the board. All or nothing: if any isn't on
+     * this board, none go. Returns the board with its columns renumbered.
+     */
+    @Transactional
+    public KanbanEntity deleteJobs(UUID kanbanId, Collection<UUID> jobIds, UserEntity user) {
+        KanbanEntity kanban = findUsableKanban(kanbanId, user);
+        Set<UUID> ids = new HashSet<>(jobIds);
+        List<JobEntity> chosen = kanban.getColumns().stream()
+                .flatMap(column -> column.getJobs().stream())
+                .filter(job -> ids.contains(job.getId()))
+                .toList();
+        if (chosen.size() != ids.size()) throw new JobNotFoundException(SOME_JOBS_NOT_FOUND);
+        removeJobs(kanban, chosen);
+        return kanban;
+    }
+
+    /** "Clear columns": deletes every job on the board; the columns stay. Returns the emptied board. */
+    @Transactional
+    public KanbanEntity clearJobs(UUID kanbanId, UserEntity user) {
+        KanbanEntity kanban = findUsableKanban(kanbanId, user);
+        removeJobs(kanban, kanban.getColumns().stream().flatMap(column -> column.getJobs().stream()).toList());
+        return kanban;
+    }
+
+    /** Deletes the jobs and keeps each column's job order (0..n-1) and count in step. */
+    private void removeJobs(KanbanEntity kanban, List<JobEntity> jobs) {
+        Set<UUID> gone = new HashSet<>();
+        jobs.forEach(job -> gone.add(job.getId()));
+        for (ColumnEntity column : kanban.getColumns()) {
+            column.getJobs().removeIf(job -> gone.contains(job.getId()));
+            List<JobEntity> left = column.getJobs();
+            for (int i = 0; i < left.size(); i++) left.get(i).setSortOrder(i);
+            column.setCount(left.size());
+        }
+        jobRepository.deleteAll(jobs);
     }
 
     private KanbanEntity findUsableKanban(UUID kanbanId, UserEntity user) {

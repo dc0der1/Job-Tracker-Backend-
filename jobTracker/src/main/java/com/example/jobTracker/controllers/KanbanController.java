@@ -82,4 +82,20 @@ public class KanbanController {
         kanbanService.deleteKanbans(request.ids(), user);
         return ResponseEntity.noContent().build();
     }
+
+    /** Deletes the chosen jobs on this board. All or nothing. Answers with the updated board. */
+    @PostMapping("/{kanbanId}/jobs/delete")
+    public ResponseEntity<?> deleteJobs(
+            @PathVariable UUID kanbanId,
+            @RequestBody @Valid BulkDeleteRequest request,
+            @AuthenticationPrincipal UserEntity user
+    ) {
+        return ResponseEntity.ok(KanbanResponse.fromModel(kanbanService.deleteJobs(kanbanId, request.ids(), user)));
+    }
+
+    /** "Clear columns": deletes every job on this board; the columns stay. Answers with the emptied board. */
+    @PostMapping("/{kanbanId}/jobs/clear")
+    public ResponseEntity<?> clearJobs(@PathVariable UUID kanbanId, @AuthenticationPrincipal UserEntity user) {
+        return ResponseEntity.ok(KanbanResponse.fromModel(kanbanService.clearJobs(kanbanId, user)));
+    }
 }
