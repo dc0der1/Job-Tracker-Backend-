@@ -2,6 +2,7 @@ package com.example.jobTracker.integrationTest;
 
 import com.example.jobTracker.billing.CheckoutSessionInfo;
 import com.example.jobTracker.billing.StripeApi;
+import com.example.jobTracker.billing.StripeException;
 import com.example.jobTracker.billing.StripeSubscription;
 import com.example.jobTracker.billing.WebhookSignature;
 import com.example.jobTracker.entities.UserEntity;
@@ -36,6 +37,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -80,7 +82,7 @@ class BillingTest {
         user = userRepository.save(new UserEntity("Buyer", "buyer@example.com", "Password123@", new ArrayList<>()));
         token = jwtService.generateToken(user);
         when(stripe.isEnabled()).thenReturn(true);
-        when(stripe.createCustomer(anyString(), anyString(), anyString())).thenReturn("cus_1");
+        when(stripe.createCustomer(anyString(), anyString(), anyString(), isNull())).thenReturn("cus_1");
         when(stripe.createCheckoutSession(anyString(), anyString(), anyString(), any(), anyString(), anyString()))
                 .thenReturn("https://checkout.stripe.test/c/pay/cs_1");
         when(stripe.createPortalSession(anyString(), anyString())).thenReturn("https://billing.stripe.test/p/session");
@@ -139,7 +141,7 @@ class BillingTest {
                 .andExpect(jsonPath("$.url").value("https://checkout.stripe.test/c/pay/cs_1"));
         checkout("YEAR").andExpect(status().isOk());
 
-        verify(stripe, times(1)).createCustomer("buyer@example.com", "Buyer", user.getId().toString());
+        verify(stripe, times(1)).createCustomer("buyer@example.com", "Buyer", user.getId().toString(), null);
         verify(stripe).createCheckoutSession(eq("cus_1"), eq(user.getId().toString()), eq("price_month"), eq("txr_moms"),
                 eq("https://trackr.test/dashboard/plan/return?session_id={CHECKOUT_SESSION_ID}"),
                 eq("https://trackr.test/dashboard/plan?checkout=cancelled"));
@@ -148,6 +150,34 @@ class BillingTest {
 
         checkout("WEEKLY").andExpect(status().isBadRequest());
         perform(get("/api/account")).andExpect(jsonPath("$.paymentsEnabled").value(true));
+    }
+
+    @Test
+    void checkout_replacesACustomerStripeNoLongerKnows() throws Exception {
+        // Saved while Stripe was in test mode; the live key can't see it.
+        user.setStripeCustomerId("cus_test");
+        userRepository.save(user);
+        StripeException missing = new StripeException("No such customer", null, "resource_missing", "customer");
+        when(stripe.createCheckoutSession(eq("cus_test"), anyString(), anyString(), any(), anyString(), anyString())).thenThrow(missing);
+        when(stripe.createCustomer(anyString(), anyString(), anyString(), eq("cus_test"))).thenReturn("cus_live");
+
+        checkout("MONTH").andExpect(status().isOk())
+                .andExpect(jsonPath("$.url").value("https://checkout.stripe.test/c/pay/cs_1"));
+
+        verify(stripe).createCustomer("buyer@example.com", "Buyer", user.getId().toString(), "cus_test");
+        verify(stripe).createCheckoutSession(eq("cus_live"), anyString(), eq("price_month"), any(), anyString(), anyString());
+        assertThat(userRepository.findById(user.getId()).orElseThrow().getStripeCustomerId()).isEqualTo("cus_live");
+    }
+
+    @Test
+    void checkout_otherStripeErrors_areNotRetried() throws Exception {
+        when(stripe.createCheckoutSession(anyString(), anyString(), anyString(), any(), anyString(), anyString()))
+                .thenThrow(new StripeException("No such price", null, "resource_missing", "line_items[0][price]"));
+
+        checkout("MONTH").andExpect(status().isBadGateway())
+                .andExpect(jsonPath("$.billing").value(BillingService.UNAVAILABLE));
+        verify(stripe, times(1)).createCustomer(anyString(), anyString(), anyString(), isNull());
+        verify(stripe, times(1)).createCheckoutSession(anyString(), anyString(), anyString(), any(), anyString(), anyString());
     }
 
     @Test

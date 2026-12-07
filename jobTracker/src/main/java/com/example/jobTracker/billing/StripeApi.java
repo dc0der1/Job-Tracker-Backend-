@@ -6,8 +6,12 @@ public interface StripeApi {
     /** True when a secret key is configured. */
     boolean isEnabled();
 
-    /** Creates a customer for the user and returns its id ("cus_…"). */
-    String createCustomer(String email, String name, String userId);
+    /**
+     * Creates a customer for the user and returns its id ("cus_…").
+     *
+     * @param replacing the saved customer Stripe no longer knows, or null for the user's first
+     */
+    String createCustomer(String email, String name, String userId, String replacing);
 
     /** Starts a subscription checkout for one price and returns the page's URL. */
     String createCheckoutSession(String customerId, String userId, String priceId, String taxRateId,

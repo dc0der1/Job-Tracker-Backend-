@@ -9,6 +9,7 @@ import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestClientResponseException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -49,13 +50,15 @@ public class StripeRestApi implements StripeApi {
     }
 
     @Override
-    public String createCustomer(String email, String name, String userId) {
+    public String createCustomer(String email, String name, String userId, String replacing) {
         MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
         form.add("email", email);
         if (name != null) form.add("name", name);
         form.add("metadata[userId]", userId);
-        // The same user never gets two customers, even if they double-click.
-        return post("/v1/customers", form, "customer-" + userId).path("id").asString();
+        // The same user never gets two customers, even if they double-click. A
+        // replacement needs its own key, or Stripe would hand back the old answer.
+        String key = "customer-" + userId + (replacing == null ? "" : "-replaces-" + replacing);
+        return post("/v1/customers", form, key).path("id").asString();
     }
 
     @Override
@@ -135,7 +138,7 @@ public class StripeRestApi implements StripeApi {
                     .body(String.class);
             return json.readTree(body);
         } catch (RestClientException e) {
-            throw new StripeException("Stripe call " + path + " failed: " + e.getMessage(), e);
+            throw failed(path, e);
         }
     }
 
@@ -147,7 +150,23 @@ public class StripeRestApi implements StripeApi {
                     .body(String.class);
             return json.readTree(body);
         } catch (RestClientException e) {
-            throw new StripeException("Stripe call " + path + " failed: " + e.getMessage(), e);
+            throw failed(path, e);
         }
+    }
+
+    /** Keeps Stripe's error code and parameter, so callers can tell "no such customer" apart. */
+    private StripeException failed(String path, RestClientException e) {
+        String code = null;
+        String param = null;
+        if (e instanceof RestClientResponseException response) {
+            try {
+                JsonNode error = json.readTree(response.getResponseBodyAsString()).path("error");
+                code = text(error, "code");
+                param = text(error, "param");
+            } catch (RuntimeException ignored) {
+                // Not Stripe's JSON (a proxy's error page, say): keep just the message.
+            }
+        }
+        return new StripeException("Stripe call " + path + " failed: " + e.getMessage(), e, code, param);
     }
 }

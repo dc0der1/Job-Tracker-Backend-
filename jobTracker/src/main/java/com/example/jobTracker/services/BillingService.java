@@ -85,22 +85,36 @@ public class BillingService {
         UserEntity user = fresh(principal);
         if (user.currentPlan() == Plan.PREMIUM) throw new BillingException(409, ALREADY_PREMIUM);
         try {
-            if (user.getStripeCustomerId() == null) {
-                user.setStripeCustomerId(stripe.createCustomer(user.getEmail(), user.getUsername(), user.getId().toString()));
-                userRepository.save(user);
+            if (user.getStripeCustomerId() == null) newCustomer(user, null);
+            try {
+                return checkoutSession(user, interval);
+            } catch (StripeException e) {
+                if (!e.isMissing("customer")) throw e;
+                // Saved under another key (test mode before going live, say): start over with a new customer.
+                log.warn("Stripe doesn't know customer {} of user {}; creating a new one", user.getStripeCustomerId(), user.getId());
+                newCustomer(user, user.getStripeCustomerId());
+                return checkoutSession(user, interval);
             }
-            return stripe.createCheckoutSession(
-                    user.getStripeCustomerId(),
-                    user.getId().toString(),
-                    interval == BillingInterval.YEAR ? yearlyPrice : monthlyPrice,
-                    taxRate,
-                    // Stripe fills in {CHECKOUT_SESSION_ID}; the return route confirms the payment, then opens the plan page.
-                    appUrl + "/dashboard/plan/return?session_id={CHECKOUT_SESSION_ID}",
-                    appUrl + "/dashboard/plan?checkout=cancelled");
         } catch (StripeException e) {
             log.error("Couldn't start checkout for user {}", user.getId(), e);
             throw new BillingException(502, UNAVAILABLE);
         }
+    }
+
+    private void newCustomer(UserEntity user, String replacing) {
+        user.setStripeCustomerId(stripe.createCustomer(user.getEmail(), user.getUsername(), user.getId().toString(), replacing));
+        userRepository.save(user);
+    }
+
+    private String checkoutSession(UserEntity user, BillingInterval interval) {
+        return stripe.createCheckoutSession(
+                user.getStripeCustomerId(),
+                user.getId().toString(),
+                interval == BillingInterval.YEAR ? yearlyPrice : monthlyPrice,
+                taxRate,
+                // Stripe fills in {CHECKOUT_SESSION_ID}; the return route confirms the payment, then opens the plan page.
+                appUrl + "/dashboard/plan/return?session_id={CHECKOUT_SESSION_ID}",
+                appUrl + "/dashboard/plan?checkout=cancelled");
     }
 
     /** Stripe's page for cancelling, changing card or plan, and receipts. */
@@ -112,6 +126,8 @@ public class BillingService {
         try {
             return stripe.createPortalSession(user.getStripeCustomerId(), appUrl + "/dashboard/plan");
         } catch (StripeException e) {
+            // A customer from test mode: there's nothing to manage under the live key.
+            if (e.isMissing("customer")) throw new BillingException(404, NO_SUBSCRIPTION);
             log.error("Couldn't open the billing portal for user {}", user.getId(), e);
             throw new BillingException(502, UNAVAILABLE);
         }
