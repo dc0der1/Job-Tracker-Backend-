@@ -69,6 +69,27 @@ public class UserEntity implements UserDetails {
     @Column(length = 64, unique = true)
     private String reminderToken;
 
+    /** The customer in Stripe, created the first time the user goes to checkout. */
+    @Column(length = 64, unique = true)
+    private String stripeCustomerId;
+
+    /** The latest Premium subscription in Stripe, and what Stripe last said about it. */
+    @Column(length = 64)
+    private String stripeSubscriptionId;
+
+    /** Stripe's status for that subscription: active, past_due, canceled… */
+    @Column(length = 32)
+    private String subscriptionStatus;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 10)
+    private com.example.jobTracker.billing.BillingInterval billingInterval;
+
+    /** Cancelled, but paid for until the end of the period. */
+    @ColumnDefault("false")
+    @Column(nullable = false)
+    private boolean subscriptionCancelling;
+
     /** The plan in effect right now. */
     public Plan currentPlan() {
         return premiumUntil != null && premiumUntil.isAfter(Instant.now()) ? Plan.PREMIUM : Plan.FREE;

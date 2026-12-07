@@ -35,5 +35,15 @@ public record AccountResponse(
         long lockedFolders,
         long lockedFiles,
         boolean canChoose,
-        boolean reminderEmails
+        boolean reminderEmails,
+        /** Premium can be bought here (Stripe is set up). */
+        boolean paymentsEnabled,
+        /** MONTH or YEAR while a paid subscription gives Premium; null otherwise. */
+        String billingInterval,
+        /** When the paid period ends (renews, or ends if cancelling); null without a subscription. */
+        Instant billingPeriodEnd,
+        /** The subscription is cancelled and ends at premiumUntil. */
+        boolean subscriptionCancelling,
+        /** The account has a Stripe customer, so the billing portal can be opened. */
+        boolean canManageBilling
 ) {}

@@ -20,6 +20,7 @@ public class AccountService {
     private final IKanbanRepository kanbanRepository;
     private final IFolderRepository folderRepository;
     private final IDocumentRepository documentRepository;
+    private final BillingService billingService;
 
     @Transactional(readOnly = true)
     public AccountResponse getAccount(UserEntity user) {
@@ -29,6 +30,10 @@ public class AccountService {
         long lockedFolders = folderRepository.countByUserIdAndLockedTrue(id);
         long lockedFiles = documentRepository.countByFolderUserIdAndLockedTrue(id);
         boolean somethingLocked = lockedBoards + lockedFolders + lockedFiles > 0;
+        // Premium from a paid subscription (rather than granted by hand).
+        boolean subscribed = plan == Plan.PREMIUM && user.getStripeSubscriptionId() != null
+                && ("active".equals(user.getSubscriptionStatus()) || "trialing".equals(user.getSubscriptionStatus())
+                    || "past_due".equals(user.getSubscriptionStatus()));
         return new AccountResponse(
                 user.getUsername(),
                 user.getEmail(),
@@ -47,7 +52,12 @@ public class AccountService {
                 lockedFolders,
                 lockedFiles,
                 plan == Plan.FREE && !user.isFreeChoiceUsed() && somethingLocked,
-                user.isReminderEmails()
+                user.isReminderEmails(),
+                billingService.paymentsEnabled(),
+                subscribed && user.getBillingInterval() != null ? user.getBillingInterval().name() : null,
+                subscribed ? user.getPremiumUntil().minus(BillingService.GRACE) : null,
+                subscribed && user.isSubscriptionCancelling(),
+                user.getStripeCustomerId() != null
         );
     }
 }

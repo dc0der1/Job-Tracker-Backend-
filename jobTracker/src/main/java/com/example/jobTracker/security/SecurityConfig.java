@@ -1,5 +1,6 @@
 package com.example.jobTracker.security;
 
+import com.example.jobTracker.controllers.BillingController;
 import com.example.jobTracker.controllers.ReminderController;
 import com.example.jobTracker.services.JwtService;
 import com.example.jobTracker.services.PlanLockService;
@@ -63,6 +64,8 @@ public class SecurityConfig {
                         // Checked by their own secrets: Cloud Scheduler's, and the email link's token.
                         .requestMatchers(ReminderController.RUN_PATH).permitAll()
                         .requestMatchers("/api/reminders/unsubscribe").permitAll()
+                        // Stripe's webhook, checked by its signature.
+                        .requestMatchers(BillingController.WEBHOOK_PATH).permitAll()
                         .anyRequest().authenticated())
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))

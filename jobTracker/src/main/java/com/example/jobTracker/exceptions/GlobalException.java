@@ -74,6 +74,11 @@ public class GlobalException {
         return ResponseEntity.badRequest().body(errorMessage(e.getField(), e.getMessage()));
     }
 
+    @ExceptionHandler(com.example.jobTracker.billing.BillingException.class)
+    public ResponseEntity<?> billing(com.example.jobTracker.billing.BillingException e) {
+        return ResponseEntity.status(e.getStatus()).body(errorMessage("billing", e.getMessage()));
+    }
+
     @ExceptionHandler(PremiumRequiredException.class)
     public ResponseEntity<?> handlePremiumRequired(PremiumRequiredException e) {
         return ResponseEntity.status(402).body(errorMessage("premium", e.getMessage()));

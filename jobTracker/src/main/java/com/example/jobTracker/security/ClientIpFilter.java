@@ -1,5 +1,6 @@
 package com.example.jobTracker.security;
 
+import com.example.jobTracker.controllers.BillingController;
 import com.example.jobTracker.controllers.ReminderController;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -55,7 +56,9 @@ public class ClientIpFilter extends OncePerRequestFilter {
      */
     @Override
     protected boolean shouldNotFilter(@NonNull HttpServletRequest request) {
-        return ReminderController.RUN_PATH.equals(request.getRequestURI());
+        // Called by Cloud Scheduler and Stripe directly, not through the frontend.
+        String path = request.getRequestURI();
+        return ReminderController.RUN_PATH.equals(path) || BillingController.WEBHOOK_PATH.equals(path);
     }
 
     @Override
