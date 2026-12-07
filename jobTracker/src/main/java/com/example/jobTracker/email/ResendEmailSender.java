@@ -24,15 +24,18 @@ public class ResendEmailSender implements EmailSender {
 
     private final String apiKey;
     private final String from;
+    private final String replyTo;
     private final RestClient client;
 
     public ResendEmailSender(
             @Value("${email.resend-api-key:}") String apiKey,
             @Value("${email.from:Trackr <reminders@example.com>}") String from,
+            @Value("${email.support:}") String replyTo,
             @Value("${email.resend-url:https://api.resend.com}") String baseUrl
     ) {
         this.apiKey = apiKey;
         this.from = from;
+        this.replyTo = replyTo;
         JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(
                 HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build());
         factory.setReadTimeout(Duration.ofSeconds(15));
@@ -57,6 +60,8 @@ public class ResendEmailSender implements EmailSender {
         body.put("subject", email.subject());
         body.put("html", email.html());
         body.put("text", email.text());
+        // Replies go to the support inbox, not to the sending-only address.
+        if (replyTo != null && !replyTo.isBlank()) body.put("reply_to", replyTo);
         if (email.oneClickUnsubscribeUrl() != null) {
             // Lets mail apps (Gmail, Outlook…) show their own "Unsubscribe" button.
             body.put("headers", Map.of(

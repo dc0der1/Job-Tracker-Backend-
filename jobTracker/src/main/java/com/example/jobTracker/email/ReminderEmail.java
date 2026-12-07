@@ -75,19 +75,20 @@ public final class ReminderEmail {
             LocalDate today,
             String appUrl,
             String unsubscribeUrl,
-            String oneClickUnsubscribeUrl
+            String oneClickUnsubscribeUrl,
+            String supportEmail
     ) {
         String subject = subject(followUps, deadlines, today);
         return new Email(to, subject,
-                html(subject, username, followUps, deadlines, today, appUrl, unsubscribeUrl),
-                text(username, followUps, deadlines, today, appUrl, unsubscribeUrl),
+                html(subject, username, followUps, deadlines, today, appUrl, unsubscribeUrl, supportEmail),
+                text(username, followUps, deadlines, today, appUrl, unsubscribeUrl, supportEmail),
                 unsubscribeUrl, oneClickUnsubscribeUrl);
     }
 
     // ---------- Plain text (for mail apps that don't show HTML) ----------
 
     private static String text(String username, List<JobEntity> followUps, List<JobEntity> deadlines,
-                               LocalDate today, String appUrl, String unsubscribeUrl) {
+                               LocalDate today, String appUrl, String unsubscribeUrl, String supportEmail) {
         StringBuilder text = new StringBuilder("Hi " + username + ",\n\n");
         if (!followUps.isEmpty()) {
             text.append("Time to follow up:\n");
@@ -107,8 +108,17 @@ public final class ReminderEmail {
             }
             text.append("\n");
         }
-        return text.append("Good luck!\n\n— Trackr\n\n").append(WHY)
-                .append("\nTurn off reminder emails: ").append(unsubscribeUrl).append("\n").toString();
+        text.append("Good luck!\n\n— Trackr\n\n").append(WHY);
+        if (hasSupport(supportEmail)) text.append("\n").append(questions(supportEmail));
+        return text.append("\nTurn off reminder emails: ").append(unsubscribeUrl).append("\n").toString();
+    }
+
+    private static boolean hasSupport(String supportEmail) {
+        return supportEmail != null && !supportEmail.isBlank();
+    }
+
+    private static String questions(String supportEmail) {
+        return "Questions? Reply to this email or write to " + supportEmail + ".";
     }
 
     private static final String WHY = "You get this email because reminders are on in your Trackr account. "
@@ -117,7 +127,7 @@ public final class ReminderEmail {
     // ---------- HTML ----------
 
     private static String html(String subject, String username, List<JobEntity> followUps, List<JobEntity> deadlines,
-                               LocalDate today, String appUrl, String unsubscribeUrl) {
+                               LocalDate today, String appUrl, String unsubscribeUrl, String supportEmail) {
         StringBuilder rows = new StringBuilder();
         if (!followUps.isEmpty()) {
             rows.append(sectionLabel("Follow up"));
@@ -181,6 +191,7 @@ public final class ReminderEmail {
                     </td></tr>
                     <tr><td class="muted" style="padding:20px 8px 0;font-size:12px;line-height:1.6;color:%13$s;text-align:center">
                       %17$s<br>
+                      %20$s
                       <a class="accent" href="%18$s" style="color:%19$s;font-weight:600;text-decoration:none">Turn off reminder emails</a>
                     </td></tr>
                   </table>
@@ -192,7 +203,11 @@ public final class ReminderEmail {
                 esc(subject), STYLE, BG, esc(summary(followUps, deadlines)), FONT,
                 esc(appUrl + "/dashboard"), logo, logoForDark, INK, SURFACE, BORDER,
                 esc(username), MUTED, esc(summary(followUps, deadlines)), rows,
-                esc(appUrl + "/dashboard"), esc(WHY), esc(unsubscribeUrl), ACCENT);
+                esc(appUrl + "/dashboard"), esc(WHY), esc(unsubscribeUrl), ACCENT,
+                hasSupport(supportEmail)
+                        ? "Questions? Reply to this email or write to <a class=\"accent\" href=\"mailto:%1$s\" style=\"color:%2$s;text-decoration:none\">%1$s</a>.<br>"
+                                .formatted(esc(supportEmail), ACCENT)
+                        : "");
     }
 
     private static String sectionLabel(String label) {

@@ -143,6 +143,8 @@ class ReminderTest {
         assertThat(email.text()).contains("Developer at Spotify (today)", "Developer at Klarna (since 8 Dec)",
                 "Developer at Volvo (closes tomorrow)", "https://trackr.test/dashboard/");
         assertThat(email.text()).doesNotContain("IKEA", "King");
+        assertThat(email.text()).contains("Questions? Reply to this email or write to support@jobtrackstar.com.");
+        assertThat(email.html()).contains("mailto:support@jobtrackstar.com");
         assertThat(email.unsubscribeUrl()).startsWith("https://trackr.test/unsubscribe?token=");
         assertThat(email.oneClickUnsubscribeUrl()).startsWith("https://trackr.test/unsubscribe/one-click?token=");
 

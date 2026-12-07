@@ -46,18 +46,21 @@ public class ReminderService {
     private final IUserRepository userRepository;
     private final EmailSender emailSender;
     private final String appUrl;
+    private final String supportEmail;
     private final SecureRandom random = new SecureRandom();
 
     public ReminderService(
             IJobRepository jobRepository,
             IUserRepository userRepository,
             EmailSender emailSender,
-            @Value("${app.url:http://localhost:3000}") String appUrl
+            @Value("${app.url:http://localhost:3000}") String appUrl,
+            @Value("${email.support:}") String supportEmail
     ) {
         this.jobRepository = jobRepository;
         this.userRepository = userRepository;
         this.emailSender = emailSender;
         this.appUrl = appUrl.replaceAll("/+$", "");
+        this.supportEmail = supportEmail;
     }
 
     /** How a run went: accounts emailed and emails that failed (those are retried next run). */
@@ -84,7 +87,8 @@ public class ReminderService {
             try {
                 String token = tokenFor(user);
                 Email email = ReminderEmail.build(user.getEmail(), user.getUsername(), followUps, deadlines, today,
-                        appUrl, appUrl + "/unsubscribe?token=" + token, appUrl + "/unsubscribe/one-click?token=" + token);
+                        appUrl, appUrl + "/unsubscribe?token=" + token, appUrl + "/unsubscribe/one-click?token=" + token,
+                        supportEmail);
                 emailSender.send(email);
             } catch (EmailException e) {
                 log.warn("Reminder email for user {} failed: {}", user.getId(), e.getMessage());
