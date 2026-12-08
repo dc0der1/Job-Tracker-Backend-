@@ -1,5 +1,7 @@
 package com.example.jobTracker.security;
 
+import com.example.jobTracker.controllers.ExtensionController;
+import com.example.jobTracker.services.ExtensionService;
 import com.example.jobTracker.entities.UserEntity;
 import com.example.jobTracker.exceptions.UserNotFoundException;
 import com.example.jobTracker.services.JwtService;
@@ -32,6 +34,36 @@ public class CustomAuthenticationFilter extends OncePerRequestFilter {
     private final UserService userService;
     private final JwtService jwtService;
     private final PlanLockService planLockService;
+    private final ExtensionService extensionService;
+
+    /** What the extension's own token may do: see who it is, add jobs, and disconnect itself. */
+    static boolean extensionMayCall(HttpServletRequest request) {
+        String path = request.getRequestURI();
+        String method = request.getMethod();
+        return ("GET".equals(method) && path.equals(ExtensionController.BASE + "/me"))
+                || ("POST".equals(method) && path.equals(ExtensionController.BASE + "/jobs"))
+                || ("POST".equals(method) && path.equals(ExtensionController.BASE + "/disconnect"));
+    }
+
+    private void authenticateExtension(
+            String token, HttpServletRequest request, HttpServletResponse response, FilterChain filterChain
+    ) throws ServletException, IOException {
+        if (!extensionMayCall(request)) {
+            response.setStatus(401);
+            return;
+        }
+        var connection = extensionService.authenticate(token);
+        if (connection.isEmpty()) {
+            response.setStatus(401);
+            return;
+        }
+        UserEntity user = connection.get().user();
+        if (PlanLockService.needsSync(user)) planLockService.sync(user);
+        request.setAttribute(ExtensionController.TOKEN_ID_ATTRIBUTE, connection.get().tokenId());
+        SecurityContextHolder.getContext()
+                .setAuthentication(new UsernamePasswordAuthenticationToken(user, user.getPassword(), user.getAuthorities()));
+        filterChain.doFilter(request, response);
+    }
 
     protected void doFilterInternal(
             @NonNull HttpServletRequest request,
@@ -45,6 +77,11 @@ public class CustomAuthenticationFilter extends OncePerRequestFilter {
         }
 
         String token = authHeader.substring("Bearer ".length());
+
+        if (token.startsWith(ExtensionService.TOKEN_PREFIX)) {
+            authenticateExtension(token, request, response, filterChain);
+            return;
+        }
 
         JwtService.TokenInfo tokenInfo;
 

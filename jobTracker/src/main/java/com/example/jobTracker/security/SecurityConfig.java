@@ -1,5 +1,6 @@
 package com.example.jobTracker.security;
 
+import com.example.jobTracker.services.ExtensionService;
 import com.example.jobTracker.controllers.BillingController;
 import com.example.jobTracker.controllers.ReminderController;
 import com.example.jobTracker.controllers.ContactController;
@@ -41,10 +42,11 @@ public class SecurityConfig {
             JwtService jwtService,
             UserService userService,
             PlanLockService planLockService,
+            ExtensionService extensionService,
             @Value("${api.proxy-secret:}") String proxySecret,
             @Value("${rate-limit.enabled:true}") boolean rateLimitEnabled
     ) {
-        CustomAuthenticationFilter authentication = new CustomAuthenticationFilter(userService, jwtService, planLockService);
+        CustomAuthenticationFilter authentication = new CustomAuthenticationFilter(userService, jwtService, planLockService, extensionService);
         http
                 // CSRF protection is off on purpose. CSRF abuses credentials a browser
                 // sends automatically (cookies). This API is authenticated only by the

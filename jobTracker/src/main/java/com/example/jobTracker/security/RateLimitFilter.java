@@ -51,6 +51,9 @@ public class RateLimitFilter extends OncePerRequestFilter {
             new Rule("confirm", post(UserController.CONFIRM_EMAIL_PATH), Scope.IP, 10, Duration.ofMinutes(15)),
             // A new "confirm your email" link: a few per hour, so nobody can flood an inbox.
             new Rule("confirm-resend", post("/api/account/email/confirmation"), Scope.USER, 3, Duration.ofHours(1)),
+            // The extension: new browser connections, and the jobs it adds.
+            new Rule("extension-connect", post("/api/extension/connect"), Scope.USER, 10, Duration.ofHours(1)),
+            new Rule("extension-job", post("/api/extension/jobs"), Scope.USER, 120, Duration.ofHours(1)),
             // Uploads and new boards/folders/columns/jobs: the requests that add data.
             new Rule("upload", post("/api/document/upload-url"), Scope.USER, 30, Duration.ofHours(1)),
             new Rule("create", r -> "POST".equals(r.getMethod()) && r.getRequestURI().endsWith("/create"),

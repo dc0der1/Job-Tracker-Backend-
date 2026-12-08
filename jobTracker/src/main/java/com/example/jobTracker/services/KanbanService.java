@@ -151,7 +151,8 @@ public class KanbanService {
         jobRepository.deleteAll(jobs);
     }
 
-    private KanbanEntity findUsableKanban(UUID kanbanId, UserEntity user) {
+    /** The user's board, if it isn't locked. Package-private for the extension's job adding. */
+    KanbanEntity findUsableKanban(UUID kanbanId, UserEntity user) {
         KanbanEntity kanban = findOwnedKanban(kanbanId, user);
         if (kanban.isLocked()) throw new LockedException(LockedException.BOARD);
         return kanban;

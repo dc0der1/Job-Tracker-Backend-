@@ -36,8 +36,14 @@ public class JobService {
 
     @Transactional
     public JobEntity createJob(CreateJobRequest request, UserEntity user) {
+        return createJob(request, request.getColumnId(), user);
+    }
 
-        ColumnEntity column = findOwnedColumn(request.getColumnId(), user);
+    /** Adds a job with these details to the bottom of the user's column. */
+    @Transactional
+    public JobEntity createJob(JobDetailsRequest request, UUID columnId, UserEntity user) {
+
+        ColumnEntity column = findOwnedColumn(columnId, user);
 
         // New jobs go to the bottom of the column.
         int nextOrder = column.getJobs().stream()

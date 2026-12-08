@@ -53,6 +53,12 @@ public class GlobalException {
         return ResponseEntity.status(404).body(errorMessage("Not found", e.getMessage()));
     }
 
+    /** The extension tried to add a job that's already on the board; it can ask and try again with "force". */
+    @ExceptionHandler(DuplicateJobException.class)
+    public ResponseEntity<?> handleDuplicateJob(DuplicateJobException e) {
+        return ResponseEntity.status(409).body(Map.of("duplicate", e.getMessage(), "jobId", e.getJobId().toString()));
+    }
+
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<?> handleTypeMismatch(MethodArgumentTypeMismatchException e) {
         return ResponseEntity.badRequest().body(errorMessage("Bad request", "Invalid " + e.getName()));

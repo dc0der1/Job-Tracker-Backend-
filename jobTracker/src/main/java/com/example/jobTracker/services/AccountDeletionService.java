@@ -9,6 +9,7 @@ import com.example.jobTracker.email.EmailSender;
 import com.example.jobTracker.entities.UserEntity;
 import com.example.jobTracker.exceptions.DeleteConfirmationException;
 import com.example.jobTracker.repositories.IDocumentRepository;
+import com.example.jobTracker.repositories.IExtensionTokenRepository;
 import com.example.jobTracker.repositories.IFolderRepository;
 import com.example.jobTracker.repositories.IKanbanRepository;
 import com.example.jobTracker.repositories.IUserRepository;
@@ -37,6 +38,7 @@ public class AccountDeletionService {
     private final IKanbanRepository kanbanRepository;
     private final IFolderRepository folderRepository;
     private final IDocumentRepository documentRepository;
+    private final IExtensionTokenRepository extensionTokenRepository;
     private final StripeApi stripe;
     private final EmailSender emailSender;
     private final ApplicationEventPublisher events;
@@ -49,6 +51,7 @@ public class AccountDeletionService {
             IKanbanRepository kanbanRepository,
             IFolderRepository folderRepository,
             IDocumentRepository documentRepository,
+            IExtensionTokenRepository extensionTokenRepository,
             StripeApi stripe,
             EmailSender emailSender,
             ApplicationEventPublisher events,
@@ -60,6 +63,7 @@ public class AccountDeletionService {
         this.kanbanRepository = kanbanRepository;
         this.folderRepository = folderRepository;
         this.documentRepository = documentRepository;
+        this.extensionTokenRepository = extensionTokenRepository;
         this.stripe = stripe;
         this.emailSender = emailSender;
         this.events = events;
@@ -93,6 +97,7 @@ public class AccountDeletionService {
 
         transaction.executeWithoutResult(status -> {
             List<String> files = documentRepository.findStorageKeysForUser(user.getId());
+            extensionTokenRepository.deleteAllForUser(user.getId());
             documentRepository.deleteAllForUser(user.getId());
             folderRepository.deleteAllForUser(user.getId());
             kanbanRepository.deleteAll(kanbanRepository.findAllByUserId(user.getId()));
